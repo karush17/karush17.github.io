@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Web-Scale Pretraining Corpus Pipeline</title>
+<style>
+.highlight .hll { }
+.highlight {  color: #F8F8F2 }
+.highlight .c { color: #959077 } /* Comment */
+.highlight .err { color: #ED007E; } /* Error */
+.highlight .esc { color: #F8F8F2 } /* Escape */
+.highlight .g { color: #F8F8F2 } /* Generic */
+.highlight .k { color: #66D9EF } /* Keyword */
+.highlight .l { color: #AE81FF } /* Literal */
+.highlight .n { color: #F8F8F2 } /* Name */
+.highlight .o { color: #FF4689 } /* Operator */
+.highlight .x { color: #F8F8F2 } /* Other */
+.highlight .p { color: #F8F8F2 } /* Punctuation */
+.highlight .ch { color: #959077 } /* Comment.Hashbang */
+.highlight .cm { color: #959077 } /* Comment.Multiline */
+.highlight .cp { color: #959077 } /* Comment.Preproc */
+.highlight .cpf { color: #959077 } /* Comment.PreprocFile */
+.highlight .c1 { color: #959077 } /* Comment.Single */
+.highlight .cs { color: #959077 } /* Comment.Special */
+.highlight .gd { color: #FF4689 } /* Generic.Deleted */
+.highlight .ge { color: #F8F8F2; font-style: italic } /* Generic.Emph */
+.highlight .ges { color: #F8F8F2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #F8F8F2 } /* Generic.Error */
+.highlight .gh { color: #F8F8F2 } /* Generic.Heading */
+.highlight .gi { color: #A6E22E } /* Generic.Inserted */
+.highlight .go { color: #66D9EF } /* Generic.Output */
+.highlight .gp { color: #FF4689; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { color: #F8F8F2; font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #959077 } /* Generic.Subheading */
+.highlight .gt { color: #F8F8F2 } /* Generic.Traceback */
+.highlight .kc { color: #66D9EF } /* Keyword.Constant */
+.highlight .kd { color: #66D9EF } /* Keyword.Declaration */
+.highlight .kn { color: #FF4689 } /* Keyword.Namespace */
+.highlight .kp { color: #66D9EF } /* Keyword.Pseudo */
+.highlight .kr { color: #66D9EF } /* Keyword.Reserved */
+.highlight .kt { color: #66D9EF } /* Keyword.Type */
+.highlight .ld { color: #E6DB74 } /* Literal.Date */
+.highlight .m { color: #AE81FF } /* Literal.Number */
+.highlight .s { color: #E6DB74 } /* Literal.String */
+.highlight .na { color: #A6E22E } /* Name.Attribute */
+.highlight .nb { color: #F8F8F2 } /* Name.Builtin */
+.highlight .nc { color: #A6E22E } /* Name.Class */
+.highlight .no { color: #66D9EF } /* Name.Constant */
+.highlight .nd { color: #A6E22E } /* Name.Decorator */
+.highlight .ni { color: #F8F8F2 } /* Name.Entity */
+.highlight .ne { color: #A6E22E } /* Name.Exception */
+.highlight .nf { color: #A6E22E } /* Name.Function */
+.highlight .nl { color: #F8F8F2 } /* Name.Label */
+.highlight .nn { color: #F8F8F2 } /* Name.Namespace */
+.highlight .nx { color: #A6E22E } /* Name.Other */
+.highlight .py { color: #F8F8F2 } /* Name.Property */
+.highlight .nt { color: #FF4689 } /* Name.Tag */
+.highlight .nv { color: #F8F8F2 } /* Name.Variable */
+.highlight .ow { color: #FF4689 } /* Operator.Word */
+.highlight .pm { color: #F8F8F2 } /* Punctuation.Marker */
+.highlight .w { color: #F8F8F2 } /* Text.Whitespace */
+.highlight .mb { color: #AE81FF } /* Literal.Number.Bin */
+.highlight .mf { color: #AE81FF } /* Literal.Number.Float */
+.highlight .mh { color: #AE81FF } /* Literal.Number.Hex */
+.highlight .mi { color: #AE81FF } /* Literal.Number.Integer */
+.highlight .mo { color: #AE81FF } /* Literal.Number.Oct */
+.highlight .sa { color: #E6DB74 } /* Literal.String.Affix */
+.highlight .sb { color: #E6DB74 } /* Literal.String.Backtick */
+.highlight .sc { color: #E6DB74 } /* Literal.String.Char */
+.highlight .dl { color: #E6DB74 } /* Literal.String.Delimiter */
+.highlight .sd { color: #E6DB74 } /* Literal.String.Doc */
+.highlight .s2 { color: #E6DB74 } /* Literal.String.Double */
+.highlight .se { color: #AE81FF } /* Literal.String.Escape */
+.highlight .sh { color: #E6DB74 } /* Literal.String.Heredoc */
+.highlight .si { color: #E6DB74 } /* Literal.String.Interpol */
+.highlight .sx { color: #E6DB74 } /* Literal.String.Other */
+.highlight .sr { color: #E6DB74 } /* Literal.String.Regex */
+.highlight .s1 { color: #E6DB74 } /* Literal.String.Single */
+.highlight .ss { color: #E6DB74 } /* Literal.String.Symbol */
+.highlight .bp { color: #F8F8F2 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #A6E22E } /* Name.Function.Magic */
+.highlight .vc { color: #F8F8F2 } /* Name.Variable.Class */
+.highlight .vg { color: #F8F8F2 } /* Name.Variable.Global */
+.highlight .vi { color: #F8F8F2 } /* Name.Variable.Instance */
+.highlight .vm { color: #F8F8F2 } /* Name.Variable.Magic */
+.highlight .il { color: #AE81FF } /* Literal.Number.Integer.Long */
+.md table { border-collapse: collapse; margin: 1em 0; }
+.md th, .md td { border: 1px solid #ccc; padding: 4px 10px; text-align: left; }
+.md th { background: #f3f3f3; }
+.md blockquote { margin: 1em 0; padding: 0 1em; border-left: 4px solid #ddd; color: #555; }
+.md hr { border: none; border-top: 1px solid #ccc; margin: 2em 0; }
+.md p code, .md li code, .md td code, .md th code {
+  font-family: "Fira Code", "Courier New", monospace; font-size: 0.9em;
+  background: #f0f0f0; padding: 1px 4px; border-radius: 4px; }
+.md pre code { background: none; padding: 0; font-size: inherit; }
+.md .flex-container p { margin: 0; }
+.md li, .md td, .md dd, .md dt, .md blockquote {
+  font-family: "Computer Modern Serif", serif; }  /* body#md uses the bold face */
+.md li b, .md td b, .md th, .md dt { font-family: "Computer Modern Bold", serif; }
+.md .MathJax_Display, .md mjx-container[display="true"] { overflow-x: auto; }
+</style>
+<link rel="stylesheet" href="../style.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']],
+         processEscapes: false },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body id="md" class="md">
+<h1>A Web-Scale Pretraining Corpus Pipeline</h1>
+<p>November 2026.</p>
+<h2>Introduction</h2>
+<p>Modern pretraining requires clean, deduplicated data pipelines wherein records do not overlap. Building such pipelines is nontrivial due to the scale of training data. Web-scale data pipelines must accommodate stage-wise processing as this prevents loss of processed samples. Further, these stages must be independent of each other and execute in parallel over chunks of data. This enables the workflow to be non-blocking for each data shard and pipeline stage.</p>
+<p>We utilize these design decisions to construct a small web-scale pretraining pipeline. The pipeline prepares a training corpus as tokens which can be consumed by a Large Language Model (LLM). The setup reads Common Crawl WET records, parses textual columns from each record, cleans the text, then tokenizes and packs it as sequences. Our main focus is on three aspects of the pipeline - </p>
+<ul>
+<li>Parallelism - Since Common Crawl records are large in number, we parallelize data loading, cleaning and processing by allocating each record to a worker. Each record is treated as a data shard which is processed and stored independently.</li>
+<li>Crash Tolerance - Parallel worker processes may crash or stall when processing data. This may lead to lost progress. In order to preserve past processed records at each stage, we use a dedicated manifest strategy that logs progress when each worker completes processing.</li>
+<li>Configurable scale - Finally, we design the pipeline as a customizable module which can be scaled up or down depending on the number of records. Worker pool sizes can be increased or reduced and each stage is isolated from the previous stage allowing for storing intermediate processed records.</li>
+</ul>
+<p>The full pipeline is available <a href="https://github.com/karush17/data-pipelines/tree/main/web_scale">here</a>.</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">hello</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Hello World.&quot;</span><span class="p">)</span>
+</code></pre></div>
+
+<h2>Pipeline Design</h2>
+<h3>WET Downloads</h3>
+<p>The first stage consists of downloading WET records from Common Crawl. We fix a <code>crawl_id</code> from which we download 10 records. The path for each of the 10 records is stored in the raw <code>wet.paths.gz</code>. These 10 paths, when extracted, each correspond to a <code>warc.wet</code> file which consists of textual records. Since WET records are large in size and can amount to thousands for a given crawl ID, the download stage is designed to be fault-tolerant. Each download is retried for a number of attempts and HTTP server errors allow for restarting the download after a backoff delay. </p>
+<p>While it is tempting to write two separate downloaders for the WET files and WARC record, we can reuse the same downloader for both cases. In the case of WARC records, the only additional step we implement is reading the records and iterating over entries to extract text. We discuss this in the ingestion stage.</p>
+<h3>Ingestion</h3>
+<p>The ingestion stage consists of reading text entries from downloaded WARC records and storing them in dedicated parquet files. Each record is treated as a shard and allocated to a worker process which iterates over the record entries, extracts metadata and text, and writes the parsed data to a parquet. We interleave the downloading and ingestion process by assigning two separate worker pools to each of the tasks that run in parallel. Note that in order to parse a shard, it has to finish downloading first. This would require the ingestion executor to wait until the download worker has completed its work for that shard. We get around this waiting time by starting the ingestion worker only when the download worker finishes. This prevents stalled and waiting processes in the ingestion stage. The manifest is updated after completion of each worker.</p>
+<p>Concretely, below are the steps for overlapping downloading and ingestion with two pools of parallel workers - </p>
+<ul>
+<li>Initialize download and ingestion pools of workers</li>
+<li>Start download workers for each shard</li>
+<li>Once shard \(i\) is downloaded, update the manifest and start ingestion worker \(i\)</li>
+<li>Once shard \(i\) is ingested, update the manifest and flush and close the parquet</li>
+</ul>
+<p>Downloaded paths are saved in the <code>data/raw</code> directory and ingested parquets are saved in <code>data/ingest</code> directory. The manifest is saved in <code>data/manifest</code> directory.</p>
+<h3>Deduplication</h3>
+<p>We have now reached the cleaning and preprocessing steps of the pipeline. Cleaning starts with deduplication, wherein we remove similar records from parquets. Deduplication is carried out in two ways - (1) Exact deduplication and (2) Min Hash deduplication. In exact deduplication, we check for exact matches between records and remove the ones which match. This strictly preserves unique records in the corpus. In Min Hash deduplication, we find similar records to a given record based on a similarity measure (such as the Jaccard similarity). Formally, this includes normalizing the text, creating shingles (overlapping n-grams) of the document text, computing Min Hash signatures (such as SHA 256) and estimating similarity. Each step is conducted serially as we have to iterate over all records and all documents in a record. Signatures are created and updated separately for each document in the record, and similarity is computed with respect to a fixed record. Samples that fall below a similarity threshold are accepted, while others are rejected.</p>
+<p>As before, we parallelize this process using a worker pool over record data shards. Note that similarity computation and filtering candidates has to be done globally, i.e.- we can only filter duplicates once all documents have been curated. This limits worker parallelism up to the Min Hash signature stage. Thus, each worker reads documents from its parquet shard, normalizes the text, creates shingles and provides SHA 256 signatures. Processed text and signatures are then pooled globally and deduplication takes place using Jaccard similarity. Once candidates are grouped into their respective clusters based on Jaccard similarity, we only keep the first sample from each cluster. This provides a richer and morediverse set of samples for the training corpus. As before, the manifest is updated after each worker computes signatures and deduplication is completed.</p>
+<p>Since parallel workers primarily compute the signatures, we cache and manifest these signatures following worker completion in <code>data\dedup_sig</code>. The deduplication process does not write unique records to disk, instead we return pointers to unique rows of each record shard.</p>
+<h3>PII Scrubbing and Redaction</h3>
+<p>Following deduplication, we scrub Personally Identifiable Information (PII) such as emails, phone numbers and IP addresses. This requires matching strings with their corresponding formats for each document, i.e- we again have to iterate over all unique records and documents. Thankfully, this is straightforward and does not require any global operations in the main thread. Thus, we distribute scrubbing across workers wherein each worker iterates over all documents in a record shard, identifies matching string formats and redacts them in case of a match. Emails are redacted as <code>&lt;EMAIL&gt;</code>, phone numbers are redacted as <code>&lt;PHONE&gt;</code> and IP addresses redacted as <code>&lt;IPV4&gt;</code>. Since this stage is optimized using string matching via regular expressions and the number of unique records is handful, we do not manifest progress across workers.</p>
+<p>Redacted records are stored in <code>data/pii</code>.</p>
+<h3>Tokenization and Packing</h3>
+<p>Finally, we tokenize and pack redacted records into token sequences. These token sequences can then be ingested into an LLM for training or finetuning. Tokenization and packing can again be offloaded to parallel workers which read each document in a shard, pass it through a pretrained tokenizer (such as in <code>huggingface</code>), and save token IDs as arrays.</p>
+<p>Packing token IDs into sequences requires fixed-length arrays for each shard. Since documents in a given shard have variable lengths, we instead pack at the shard-level. That is, we extract token IDs for each document in a shard, stack these IDs into a single long stream of token IDs, and then pack them into sequences of length <code>max_seq_len</code>. This yields an array of <code>[num_seqs, max_seq_len]</code> where each sequence is unpadded and remaining tokens are dropped.</p>
+<p>Packed token IDs can now be ingested by a model for training. These can be found in <code>data\tokens</code>.</p>
+<h2>Future Steps</h2>
+<p>While our pipeline is robust to server faults and worker crashes, it can still be improved in various ways. Below we list further improvements which would reflect a production-level implementation.</p>
+<ul>
+<li>Manifest at each stage - Our scrubbing and tokenization stages do not maintain a manifest. A more refined approach would log scrubbed shards and redacted entries along with tokenizer progress. This would provide additional robustness in cases wherein the dataset size reaches TBs.</li>
+<li>Deduplication with a lower cutoff similarity threshold - Our Jaccard similarity cutoff threshold is set to 0.8. While this is reflective of a minimal pipeline, real-world web-scale pipelines might consider a larger threshold as data volume grows. This would allow preserving more documents for training.</li>
+<li>Isolated workflow - Each stage of our pipeline runs separately. This is inefficient in a production setting wherein data requirements might be more urgent. Preprocessing stages may be overlapped by using distributed worker pools and initializing workers once previous stage workers finish their tasks, similar to the overlapped download and ingestion stages.</li>
+</ul>
+</body>
+</html>
