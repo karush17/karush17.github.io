@@ -91,6 +91,13 @@ pre {
 code {
     font-family: inherit;
 }
+.md div.table,
+.md table {
+  margin-left: auto;
+  margin-right: auto;
+}
+.md div.table { text-align: center; }  /* centers the table inside the wrapper */
+.md table td, .md table th { text-align: left; }  /* keeps cell text left-aligned */
 
 .flex-container {
     display: flex;

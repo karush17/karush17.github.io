@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Back of the Envelope Training</title>
+<style>
+.highlight .hll { }
+.highlight {  color: #F8F8F2 }
+.highlight .c { color: #959077 } /* Comment */
+.highlight .err { color: #ED007E; } /* Error */
+.highlight .esc { color: #F8F8F2 } /* Escape */
+.highlight .g { color: #F8F8F2 } /* Generic */
+.highlight .k { color: #66D9EF } /* Keyword */
+.highlight .l { color: #AE81FF } /* Literal */
+.highlight .n { color: #F8F8F2 } /* Name */
+.highlight .o { color: #FF4689 } /* Operator */
+.highlight .x { color: #F8F8F2 } /* Other */
+.highlight .p { color: #F8F8F2 } /* Punctuation */
+.highlight .ch { color: #959077 } /* Comment.Hashbang */
+.highlight .cm { color: #959077 } /* Comment.Multiline */
+.highlight .cp { color: #959077 } /* Comment.Preproc */
+.highlight .cpf { color: #959077 } /* Comment.PreprocFile */
+.highlight .c1 { color: #959077 } /* Comment.Single */
+.highlight .cs { color: #959077 } /* Comment.Special */
+.highlight .gd { color: #FF4689 } /* Generic.Deleted */
+.highlight .ge { color: #F8F8F2; font-style: italic } /* Generic.Emph */
+.highlight .ges { color: #F8F8F2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #F8F8F2 } /* Generic.Error */
+.highlight .gh { color: #F8F8F2 } /* Generic.Heading */
+.highlight .gi { color: #A6E22E } /* Generic.Inserted */
+.highlight .go { color: #66D9EF } /* Generic.Output */
+.highlight .gp { color: #FF4689; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { color: #F8F8F2; font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #959077 } /* Generic.Subheading */
+.highlight .gt { color: #F8F8F2 } /* Generic.Traceback */
+.highlight .kc { color: #66D9EF } /* Keyword.Constant */
+.highlight .kd { color: #66D9EF } /* Keyword.Declaration */
+.highlight .kn { color: #FF4689 } /* Keyword.Namespace */
+.highlight .kp { color: #66D9EF } /* Keyword.Pseudo */
+.highlight .kr { color: #66D9EF } /* Keyword.Reserved */
+.highlight .kt { color: #66D9EF } /* Keyword.Type */
+.highlight .ld { color: #E6DB74 } /* Literal.Date */
+.highlight .m { color: #AE81FF } /* Literal.Number */
+.highlight .s { color: #E6DB74 } /* Literal.String */
+.highlight .na { color: #A6E22E } /* Name.Attribute */
+.highlight .nb { color: #F8F8F2 } /* Name.Builtin */
+.highlight .nc { color: #A6E22E } /* Name.Class */
+.highlight .no { color: #66D9EF } /* Name.Constant */
+.highlight .nd { color: #A6E22E } /* Name.Decorator */
+.highlight .ni { color: #F8F8F2 } /* Name.Entity */
+.highlight .ne { color: #A6E22E } /* Name.Exception */
+.highlight .nf { color: #A6E22E } /* Name.Function */
+.highlight .nl { color: #F8F8F2 } /* Name.Label */
+.highlight .nn { color: #F8F8F2 } /* Name.Namespace */
+.highlight .nx { color: #A6E22E } /* Name.Other */
+.highlight .py { color: #F8F8F2 } /* Name.Property */
+.highlight .nt { color: #FF4689 } /* Name.Tag */
+.highlight .nv { color: #F8F8F2 } /* Name.Variable */
+.highlight .ow { color: #FF4689 } /* Operator.Word */
+.highlight .pm { color: #F8F8F2 } /* Punctuation.Marker */
+.highlight .w { color: #F8F8F2 } /* Text.Whitespace */
+.highlight .mb { color: #AE81FF } /* Literal.Number.Bin */
+.highlight .mf { color: #AE81FF } /* Literal.Number.Float */
+.highlight .mh { color: #AE81FF } /* Literal.Number.Hex */
+.highlight .mi { color: #AE81FF } /* Literal.Number.Integer */
+.highlight .mo { color: #AE81FF } /* Literal.Number.Oct */
+.highlight .sa { color: #E6DB74 } /* Literal.String.Affix */
+.highlight .sb { color: #E6DB74 } /* Literal.String.Backtick */
+.highlight .sc { color: #E6DB74 } /* Literal.String.Char */
+.highlight .dl { color: #E6DB74 } /* Literal.String.Delimiter */
+.highlight .sd { color: #E6DB74 } /* Literal.String.Doc */
+.highlight .s2 { color: #E6DB74 } /* Literal.String.Double */
+.highlight .se { color: #AE81FF } /* Literal.String.Escape */
+.highlight .sh { color: #E6DB74 } /* Literal.String.Heredoc */
+.highlight .si { color: #E6DB74 } /* Literal.String.Interpol */
+.highlight .sx { color: #E6DB74 } /* Literal.String.Other */
+.highlight .sr { color: #E6DB74 } /* Literal.String.Regex */
+.highlight .s1 { color: #E6DB74 } /* Literal.String.Single */
+.highlight .ss { color: #E6DB74 } /* Literal.String.Symbol */
+.highlight .bp { color: #F8F8F2 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #A6E22E } /* Name.Function.Magic */
+.highlight .vc { color: #F8F8F2 } /* Name.Variable.Class */
+.highlight .vg { color: #F8F8F2 } /* Name.Variable.Global */
+.highlight .vi { color: #F8F8F2 } /* Name.Variable.Instance */
+.highlight .vm { color: #F8F8F2 } /* Name.Variable.Magic */
+.highlight .il { color: #AE81FF } /* Literal.Number.Integer.Long */
+.md table { border-collapse: collapse; margin: 1em 0; }
+.md th, .md td { border: 1px solid #ccc; padding: 4px 10px; text-align: left; }
+.md th { background: #f3f3f3; }
+.md blockquote { margin: 1em 0; padding: 0 1em; border-left: 4px solid #ddd; color: #555; }
+.md hr { border: none; border-top: 1px solid #ccc; margin: 2em 0; }
+.md p code, .md li code, .md td code, .md th code {
+  font-family: "Fira Code", "Courier New", monospace; font-size: 0.9em;
+  background: #f0f0f0; padding: 1px 4px; border-radius: 4px; }
+.md pre code { background: none; padding: 0; font-size: inherit; }
+.md .flex-container p { margin: 0; }
+.md li, .md td, .md dd, .md dt, .md blockquote {
+  font-family: "Computer Modern Serif", serif; }  /* body#md uses the bold face */
+.md li b, .md td b, .md th, .md dt { font-family: "Computer Modern Bold", serif; }
+.md .MathJax_Display, .md mjx-container[display="true"] { overflow-x: auto; }
+</style>
+<link rel="stylesheet" href="../style.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']],
+         processEscapes: false },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body id="md" class="md">
+<h1>Back of the Envelope Training</h1>
+<p>December 2026.</p>
+<h2>Introduction</h2>
+<p>Large scale training requires infrastructure planning. One must optimize the training pipeline so that hardware is utilized at its best and processes overlap in order to maximize the number of goodput hours. Designing such pipelines requires computing and achieving throughput targets for a given model size and token/FLOPs budget. In the case of inference, the problem shifts to addressing a compute-memory tradeoff arising from the KV Cache in attention. We study this process of computing and optimizing the training and inference design by obtaining back-of-the-envelope estimates. We study the example of a small 8B model. We analyze the pretraining and inference stages. Through this process, we obtain design choices which support optimal training and serving of these models.</p>
+<h2>H100 Specifications</h2>
+<p>Before we start, we fix our choice of hardware. We select H100 GPUs as our accelerators as these serve as the modern standard for efficient training. A single H100 GPU has the following specifications - </p>
+<ul>
+<li>Peak bf16 compute FLOPs - 990 TFLOP/s (amount of floating point operations conducted per second)</li>
+<li>HBM Bandwidth - 3.30 TB/s (amount of memory read/written per second)</li>
+<li>HBM Capacity - 80 GB (memory capacity)</li>
+<li>Ridge Point - 295 FLOP/byte (Peak Arithmetic Intensity, point beyond which device becomes compute bound)</li>
+</ul>
+<p>These numbers are important as they determine the ceiling of the training pipeline. Theoretically, it is possible to operate the H100 at its peak. Practically, we will assume that our device operates at 40% utilization for a given model (also called Model FLOPs Utilization (MFU)).</p>
+<h2>Training an 8B Model</h2>
+<p>We start by considering the Llama 3 8B model. Being a small model, this fits on a single H100 GPU. Thus, our focus is on optimizing compute targets for the training process. We begin by defining the training setup and calculating the exact parameter count.</p>
+<p>The 8B variant has 32 layers, 4096 model dimension, 32 Q heads, GQA factor of 8, head dimension 128 and FFN dimension 14336. The total vocab size is 128256 with a pretraining context of 8k. Total pretraining tokens are 15T.</p>
+<h3>Pretraining</h3>
+<p>We now compute the number of parameters per layer.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Setting</th>
+<th style="text-align: center;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">Attention/Layer</td>
+<td style="text-align: center;">41,943,040</td>
+</tr>
+<tr>
+<td style="text-align: center;">MLP/Layer</td>
+<td style="text-align: center;">176,160,768</td>
+</tr>
+<tr>
+<td style="text-align: center;">RMSNorms/Layer</td>
+<td style="text-align: center;">8192</td>
+</tr>
+</tbody>
+</table>
+<p>This gives 218,112,000 params per layer. Across 32 layers, we have 218,112,000 \(\times\) 32 = 6,979,584,000. In addition, we have the input embedding \(V \cdot d\) as 525,336,576. Similarly, we have the LM head with 525,336,576 parameters. Thus, the total number of parameters are $6,979,584,000 + 525,336,576 + 525,336,576 = 8,030,261,248 = 8.03$B.</p>
+<p>This is what we expected for the 8B model. We are now ready to calculate compute metrics for designing our training system. Firstly, we calculate the number of FLOPs we must do for one token.</p>
+<p>\[
+\text{FLOPs / token} = 6 \times \text{# params} = 6 \times 8.03 \times 10^{9} = 48.18 \text{ GFLOPs}
+\]</p>
+<p>Note that here we sometimes ignore attention FLOPs since these only dominate at long context. Including these in our calculation gives an additional term of \(6 \times \text{ layers} \times \text{model dim} \times \text{sequence length}\). Adding this term for 8k context length gives the below number.</p>
+<p>\[
+\text{FLOPs / token (including attention)} = 48.18 \text{ GFLOPs} + 6.29 \text{ GFLOPs} = 54.57 \text{ GFLOPs}
+\]</p>
+<p>We now use this number to calculate the total training FLOPs for all 15T tokens.</p>
+<p>\[
+\text{Total FLOPs} = 54.57 \times 10^{9} \times 15 \times 10^{12} = 8.18 \times 10^{23} \text{ FLOPs}
+\]</p>
+<p>Okay, so we now have an estimate of how much computation our setup will perform. At 20 tokens per parameter following Chinchilla-optimality, we would expect our model to be trained on $8.03 \times 20 = 160.6$B tokens. So we are way past the optimal threshold and prioritizing a smaller model for inference.</p>
+<p>We now calculate how much time it will take to train the model. For a single H100 GPU at 40% utilization, we can conduct the following operations per second.</p>
+<p>\[
+\text{MFU FLOPs/s} = \frac{40}{100} \times 990 \times 10^{12} = 396 \times 10^{12} \text{ FLOPs/s}
+\]</p>
+<p>So the total time it will take is the number of FLOPs divided by the MFU FLOPs per second.</p>
+<p>\[
+\text{Training Time} = \frac{8.18 \times 10^{23}}{396 \times 10^{12}} = 2.06 \times 10^{9} \text{ s} = 573.79k \text{ GPU hours}
+\]</p>
+<p>On a single H100 GPU, this will take 65.5 years. On 1024 GPUs with DDP, this will take 23.34 days. Note that these times exclude cluster faults, GPU failures, restarts and debugging. Considering these reduces the effective utilization. Meta reports 1.3M GPU hours which is achieved at 17% utilization.</p>
+<p>Our training throughput comes out to be \(0.4 \times 990 \times 10^{12} / 54.57 \times 10^{9} = 7256\) tokens/s.</p>
+<p>We now calculate memory requirements for model training. While the model itself fits on a single 80GB GPU, the combined state does not.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Item</th>
+<th style="text-align: center;">Bytes/param</th>
+<th style="text-align: center;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">BF16 weights</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">16.1 GB</td>
+</tr>
+<tr>
+<td style="text-align: center;">BF16 grads</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">16.1 GB</td>
+</tr>
+<tr>
+<td style="text-align: center;">FP32 master weights</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">32.1 GB</td>
+</tr>
+<tr>
+<td style="text-align: center;">FP32 Adam m, v</td>
+<td style="text-align: center;">8</td>
+<td style="text-align: center;">64.2 GB</td>
+</tr>
+<tr>
+<td style="text-align: center;">Total</td>
+<td style="text-align: center;">16</td>
+<td style="text-align: center;">128.5 GB</td>
+</tr>
+</tbody>
+</table>
+<p>Thus, we now have a tradeoff between memory and communication. We can either conduct DDP, keep model replicas on each device and communicate master weights and Adam moments via the host device. Or we can switch our sharding strategy to FSDP/ZeRO-3 sharding and shard weights, grads and optimizer states. Since the latter requires low bandwidth utilization, we select this across an 8 GPU node which brings the memory to \(128.5 / 8 = 16.1\) GB per GPU.</p>
+<h3>Inference</h3>
+<p>Once we have trained our model, we serve it via a similar node setup. In order to efficiently serve the model, we again need to address compute-memory tradeoffs. These tradeoffs primarily arise from the KV Cache storing and updating projections for all tokens in the request.</p>
+<p>Given that our model is 16.1 GB in BF16, we are interested in the size of the KV Cache. During the prefill stage, the cache occupies \(128\) KB per token.</p>
+<p>\[
+\text{KV Cache / token} = 2 \times \text{layers} \times \text{kv heads} \times \text{head dim} \times \text{2 B} = 2 \times 32 \times 8 \times 128 \times 2 = 128 \text{ KB / token}
+\]</p>
+<p>This is 1 GB per 8k sequence and 16 GB per 128k sequence. If we were to remove GQA, the number of KV heads would grow \(8\times\), bringing the size to 8 GB per 8k sequence.</p>
+<h4>Prefill</h4>
+<p>Prefill is compute bound as it primarily relies on batched matmul operations to compute KVs for context sequence. Since we only conduct the forward pass, we are interested in the Time To First Token (TTFT) metric.</p>
+<p>We first compute the number of FLOPs for an 8k sequence.</p>
+<p>\[
+\text{Total FLOPs} = 2 \times \text{params} \times \text{sequence length} = 2 \times 8.03 \times 10^{9} \times 8192 = 131.56 \times 10^{12} \text{ FLOPs}
+\]</p>
+<p>Again, we have omitted attention here. If we include attention, we would have an additional \(2 \times \text{layers} \times \text{model dim} \times \text{sequence length}^{2} = 2 \times 32 \times 4096 \times 8192^{2} = 17.59 \times 10^{12}\) FLOPs. At 40% MFU, we obtain the below TTFT.</p>
+<p>\[
+\text{TTFT} = \frac{(131.56 + 17.59) \times 10^{12}}{396 \times 10^{12}} = 0.377 \text{ s}
+\]</p>
+<h4>Decode</h4>
+<p>We move to decode. Decoding each token is memory-bound as we read all the weights, KV Cache and then compute attention. Further, KV Cache is updated at each step with the new token&rsquo;s keys and values.</p>
+<p>Thus, we focus on memory-based metrics to compute Inter-Token Latency (ITL). At each step, we use \(\text{weight bytes} + \text{KV Cache bytes}\) amount of memory per sequence. For 8 sequences, we have,</p>
+<p>\[
+\text{Total Memory Utilization} = (7.505 \text{ GB } \times 2 \text{B}) + 1 \text{GB} \times 8 \text{(sequences)} = 23.01 \text{ GB}
+\]</p>
+<p>Our H100 GPU, at 40% utilization, provides a bandwidth of \(0.40 \times 3.3 \times 10^{12}\) = 1.32 TB/s. Thus, each step of decode has the below ITL.</p>
+<p>\[
+\text{ITL} = \frac{\text{Memory Utilization}}{0.40 \times \text{Peak Bandwidth}} = \frac{23.01 \times 10^{9}}{0.40 \times 3.3 \times 10^{12}} = 17.43 \text{ ms}
+\]</p>
+<p>Note that this time grows with the number of batched sequences. Shifting from 8 to 64 sequences, we end up with 79.01 GB of memory utilization yielding a 59.86 ms ITL. That is, we observe a tradeoff between batch size and decode step time. A larger batch size makes prefill compute bound but may hurt latency in the decoding step. Decode only becomes compute bound when matmul arithmetic intensity \(\approx\) batch size, i.e., once batch size \(\geq\) ridge point.</p>
+<h2>Things To Keep in Mind</h2>
+<p>There are a few things to be kept in mind when calculating numbers.</p>
+<ul>
+<li>Parallelism effectively reduces pretraining/prefill time by a large margin. However, this comes at the cost of frequent failures and fault-prone setups. Looking at MTBF, if one node fails every \(M\) hours, a job of n nodes fails every \(M / n\) hours. That is, we end up facing a tradeoff between maximizing goodput and minimizing faults. This calls for fault-tolerant pipelines.</li>
+<li>Getting away with a smaller model size for more tokens is a cheap way to minimize inference load. This works well for selective vocabularies and fewer trainable tokens. At larger token budgets, trading off parameter counts hurts model quality.</li>
+<li>Ideally, we would like accelerators to operate closer to peak utilization. However, this is seldom the case. One must expect a modest 40-50% utilization in a cluster setup.</li>
+<li>In case of larger model sizes and prefill setups, sequence-level parallelism with continuous batching serves as an efficient recipe. Sequences are processed independently over a single device and prefill overlaps decode once caches are available. More generally, common organization-wide caches may be used in order to prevent prefilling sequences altogether for common prefixes.</li>
+</ul>
+</body>
+</html>
