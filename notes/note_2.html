@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minimal Inference Engine for Qwen 2.5</title>
+<style>
+.highlight .hll { }
+.highlight {  color: #F8F8F2 }
+.highlight .c { color: #959077 } /* Comment */
+.highlight .err { color: #ED007E; } /* Error */
+.highlight .esc { color: #F8F8F2 } /* Escape */
+.highlight .g { color: #F8F8F2 } /* Generic */
+.highlight .k { color: #66D9EF } /* Keyword */
+.highlight .l { color: #AE81FF } /* Literal */
+.highlight .n { color: #F8F8F2 } /* Name */
+.highlight .o { color: #FF4689 } /* Operator */
+.highlight .x { color: #F8F8F2 } /* Other */
+.highlight .p { color: #F8F8F2 } /* Punctuation */
+.highlight .ch { color: #959077 } /* Comment.Hashbang */
+.highlight .cm { color: #959077 } /* Comment.Multiline */
+.highlight .cp { color: #959077 } /* Comment.Preproc */
+.highlight .cpf { color: #959077 } /* Comment.PreprocFile */
+.highlight .c1 { color: #959077 } /* Comment.Single */
+.highlight .cs { color: #959077 } /* Comment.Special */
+.highlight .gd { color: #FF4689 } /* Generic.Deleted */
+.highlight .ge { color: #F8F8F2; font-style: italic } /* Generic.Emph */
+.highlight .ges { color: #F8F8F2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #F8F8F2 } /* Generic.Error */
+.highlight .gh { color: #F8F8F2 } /* Generic.Heading */
+.highlight .gi { color: #A6E22E } /* Generic.Inserted */
+.highlight .go { color: #66D9EF } /* Generic.Output */
+.highlight .gp { color: #FF4689; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { color: #F8F8F2; font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #959077 } /* Generic.Subheading */
+.highlight .gt { color: #F8F8F2 } /* Generic.Traceback */
+.highlight .kc { color: #66D9EF } /* Keyword.Constant */
+.highlight .kd { color: #66D9EF } /* Keyword.Declaration */
+.highlight .kn { color: #FF4689 } /* Keyword.Namespace */
+.highlight .kp { color: #66D9EF } /* Keyword.Pseudo */
+.highlight .kr { color: #66D9EF } /* Keyword.Reserved */
+.highlight .kt { color: #66D9EF } /* Keyword.Type */
+.highlight .ld { color: #E6DB74 } /* Literal.Date */
+.highlight .m { color: #AE81FF } /* Literal.Number */
+.highlight .s { color: #E6DB74 } /* Literal.String */
+.highlight .na { color: #A6E22E } /* Name.Attribute */
+.highlight .nb { color: #F8F8F2 } /* Name.Builtin */
+.highlight .nc { color: #A6E22E } /* Name.Class */
+.highlight .no { color: #66D9EF } /* Name.Constant */
+.highlight .nd { color: #A6E22E } /* Name.Decorator */
+.highlight .ni { color: #F8F8F2 } /* Name.Entity */
+.highlight .ne { color: #A6E22E } /* Name.Exception */
+.highlight .nf { color: #A6E22E } /* Name.Function */
+.highlight .nl { color: #F8F8F2 } /* Name.Label */
+.highlight .nn { color: #F8F8F2 } /* Name.Namespace */
+.highlight .nx { color: #A6E22E } /* Name.Other */
+.highlight .py { color: #F8F8F2 } /* Name.Property */
+.highlight .nt { color: #FF4689 } /* Name.Tag */
+.highlight .nv { color: #F8F8F2 } /* Name.Variable */
+.highlight .ow { color: #FF4689 } /* Operator.Word */
+.highlight .pm { color: #F8F8F2 } /* Punctuation.Marker */
+.highlight .w { color: #F8F8F2 } /* Text.Whitespace */
+.highlight .mb { color: #AE81FF } /* Literal.Number.Bin */
+.highlight .mf { color: #AE81FF } /* Literal.Number.Float */
+.highlight .mh { color: #AE81FF } /* Literal.Number.Hex */
+.highlight .mi { color: #AE81FF } /* Literal.Number.Integer */
+.highlight .mo { color: #AE81FF } /* Literal.Number.Oct */
+.highlight .sa { color: #E6DB74 } /* Literal.String.Affix */
+.highlight .sb { color: #E6DB74 } /* Literal.String.Backtick */
+.highlight .sc { color: #E6DB74 } /* Literal.String.Char */
+.highlight .dl { color: #E6DB74 } /* Literal.String.Delimiter */
+.highlight .sd { color: #E6DB74 } /* Literal.String.Doc */
+.highlight .s2 { color: #E6DB74 } /* Literal.String.Double */
+.highlight .se { color: #AE81FF } /* Literal.String.Escape */
+.highlight .sh { color: #E6DB74 } /* Literal.String.Heredoc */
+.highlight .si { color: #E6DB74 } /* Literal.String.Interpol */
+.highlight .sx { color: #E6DB74 } /* Literal.String.Other */
+.highlight .sr { color: #E6DB74 } /* Literal.String.Regex */
+.highlight .s1 { color: #E6DB74 } /* Literal.String.Single */
+.highlight .ss { color: #E6DB74 } /* Literal.String.Symbol */
+.highlight .bp { color: #F8F8F2 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #A6E22E } /* Name.Function.Magic */
+.highlight .vc { color: #F8F8F2 } /* Name.Variable.Class */
+.highlight .vg { color: #F8F8F2 } /* Name.Variable.Global */
+.highlight .vi { color: #F8F8F2 } /* Name.Variable.Instance */
+.highlight .vm { color: #F8F8F2 } /* Name.Variable.Magic */
+.highlight .il { color: #AE81FF } /* Literal.Number.Integer.Long */
+.md table { border-collapse: collapse; margin: 1em 0; }
+.md th, .md td { border: 1px solid #ccc; padding: 4px 10px; text-align: left; }
+.md th { background: #f3f3f3; }
+.md blockquote { margin: 1em 0; padding: 0 1em; border-left: 4px solid #ddd; color: #555; }
+.md hr { border: none; border-top: 1px solid #ccc; margin: 2em 0; }
+.md p code, .md li code, .md td code, .md th code {
+  font-family: "Fira Code", "Courier New", monospace; font-size: 0.9em;
+  background: #f0f0f0; padding: 1px 4px; border-radius: 4px; }
+.md pre code { background: none; padding: 0; font-size: inherit; }
+.md .flex-container p { margin: 0; }
+.md li, .md td, .md dd, .md dt, .md blockquote {
+  font-family: "Computer Modern Serif", serif; }  /* body#md uses the bold face */
+.md li b, .md td b, .md th, .md dt { font-family: "Computer Modern Bold", serif; }
+.md .MathJax_Display, .md mjx-container[display="true"] { overflow-x: auto; }
+</style>
+<link rel="stylesheet" href="../style.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']],
+         processEscapes: false },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body id="md" class="md">
+<h1>Minimal Inference Engine for Qwen 2.5</h1>
+<p>November 2026.</p>
+<h2>Introduction</h2>
+<p>Large Language Models (LLMs) are served as part of a larger system that manages user requests and model responses. Such a system requires coordination between various modules such as tokenizing requests, fetching cached keys and values, obtaining model logits, sampling next tokens and streaming tokens to the user. Here we implement these modules in a minimal way with the objective of understanding how each stage coordinates with the others.</p>
+<p>Concretely, we focus on three important aspects of the inference pipeline - </p>
+<ul>
+<li>KV Cache - How key and value projections are cached in an efficient manner.</li>
+<li>Scheduler - How user requests are scheduled and processed in order.</li>
+<li>Engine Loop - How the engine manages each request in a loop.</li>
+</ul>
+<p>The full pipeline is available <a href="https://github.com/karush17/inference-engines/tree/main/minimal_inference">here</a>.</p>
+<h2>Inference Engine</h2>
+<p>Our system has various components which we list below - </p>
+<ul>
+<li>Config - This is model configuration consisting of hyperparameters and generation parameters.</li>
+<li>Model - This is our model architecture implemented in torch. We use the Qwen 2.5 model which is a standard decoder-only transformer model.</li>
+<li>KV Cache - The cache contains key and value projections obtained during the prefill stage. In the decode stage, the cache is updated to store keys and values for each step. This is compute efficient as it prevents recomputing all keys and values at each step.</li>
+<li>Sampling - We utilize a batched top-k nucleus sampler with a repetition penalty.</li>
+<li>Detokenizer - The detokenizer utilizes the tokenizer to map token ids to raw text.</li>
+<li>Scheduler - The scheduler acts as a coordinator for each decode step. It primarily acts as a manager for the KV cache accepting, processing and terminating decode steps based on available memory.</li>
+<li>Engine - The engine is the main entry point for the inference pipeline. It coordinates across all stages, accepts user requests and returns processed responses.</li>
+<li>Runner - The runner constructs an async app around the engine. It accepts user inputs and returns responses by communicating with the engine via queues.</li>
+</ul>
+<p>We now focus on each stage and discuss the cache, scheduler and engine loop in detail.</p>
+<h3>Configuration</h3>
+<p>Model configuration acts as the common object for the workflow. The config is loaded once at initialization and passed around to all stages of the pipeline. Config stores both model hyperparameters and generation parameters. Note that we require the config to match the <code>huggingface</code> config for Qwen 2.5 for a compatible model load. The model is placed in <code>models\qwen2.5-0.5b-instruct</code>. This consists of model weights, <code>config.json</code> and tokenizer configs. At initialization, model and config are loaded from the saved directory.</p>
+<h3>Model</h3>
+<p>While loading pretrained models from <code>huggingface</code> is trivial, this omits most issues one might face when working with a raw model implementation. Thus, we implement the Qwen 2.5 model from scratch in torch. The architecture is implemented in <code>model.py</code>. Being a decoder-only transformer model, the architecture consists of the embedding layer, RoPE positional embeddings, transformer layers, Grouped Query Attention (GQA), causal masking, projection MLP and the LM head. The main challenge in modeling arises in matching the architecture with model specifications at load time. Model weights, when loaded from the saved directory, conflict in two cases - (1) pretrained weights do not contain any bias parameters so we disable bias in our implementation, and (2) parameters must not require grads so we switch to inference mode during the load.</p>
+<p>Once the model is loaded and each parameter is assigned to its architecture module, we can proceed to the prefill stage.</p>
+<h3>KV Cache</h3>
+<p>Caching key and value projections of tokens is a common strategy to make inference computationally efficient. Instead of recomputing keys and values at each step, we can cache hem for all previous steps and only compute keys and values for the current step tokens. This breaks the generation process into two stages - </p>
+<ul>
+<li>Prefill - We pass the context prompt through the model, acquire keys and values for each token in the prompt and cache them in our KV Cache.</li>
+<li>Decode - At each step, we use the past keys and values to compute attention weights, compute logits, and update our cache with the keys and values from the current step.</li>
+</ul>
+<p>Various optimization strategies exist for making the cache efficient. A common approach is <em>Paged Attention</em>, which uses physical addresses in memory to save keys and values. This provides two benefits. (1) Firstly, reads and writes are instant as we only access relevant blocks for a given query. (2) Secondly, storing adjacent tokens in nearby block offsets better organizes our memory usage in virtual memory.</p>
+<p>We implement Paged Attention by making use of a block allocator. The block allocator allocates table blocks to each key and value projection. Once a block becomes available, assignment is instant. In case blocks are full, requests must wait before the allocator frees memory space. The paged attention backend assigns slots for each token within a block. This leads to a <code>BxT</code> block table wherein token slots are stored in row major mapping in the physical memory space. When keys and values, for past tokens, are required, the block table is indexed and reformed. New keys and values have memory spaces reserved in the block table. Such an approach prevents memory leaks by restricting the block table from growing.</p>
+<h3>Sampling</h3>
+<p>Once we have conducted attention and acquired model logits, we would like to sample token ids from our logits. Standard greedy sampling is efficient but it restricts model quality and response diversity. At the same time, beam search picks the top-k likely candidates but it may include probabilistically unreliable candidates for longer sequences. We thus use a combination of top-k and top-p nucleus sampling which first samples the top-k tokens and then picks the smallest set of tokens whose probabilities add up to p.</p>
+<p>For each user query, we acquire logits and select the top-k entries. Remaining entries are masked and the top-k token distribution is converted to a valid probability distribution via softmax. We then compute the cumulative sum and drop entries outside the smallest set whose cumulative probability reaches p. Discarded entries are again masked and the cumulative sum is recomputed. Finally, we sample a random number and identify its corresponding cumulative probability bin using <code>searchsorted</code>. This gives us an integer index which points to the corresponding token index of the vocabulary. The token index is our sampled next token.</p>
+<h3>Detokenizer</h3>
+<p>Once we have the token id processed, we detokenize it using our model tokenizer. Similar to tokenization, this is a standard step in the pipeline. We keep in mind that <code>&lt;EOS&gt;</code> and terminating tokens are decoded separately by using a stop string filter. The filter waits and checks for the last few emitted tokens. In case any of the tokens falls in the list of <code>STOP</code> tokens, then we terminate the sequence. In any other case, the filter releases the tokens for streaming.</p>
+<h3>Scheduler</h3>
+<p>We now arrive at the driving aspect of the pipeline. The scheduler acts as a controller for Paged Attention and block allocator. It manages ongoing requests via a custom Sequence object. The sequence of steps is add request \(\rightarrow\) schedule \(\rightarrow\) finish/preempt.</p>
+<p>In the add step, the request is sent to a waiting queue. In case the KV block capacity for the request is available, then the request is moved from the waiting queue to the running queue. In the running queue, the sequence first in line is popped and checked for block availability. In case blocks are free, the sequence moves to the scheduled step for prefill/decoding.</p>
+<p>In the schedule step, the sequence undergoes prefill and decoding, a forward pass for logits, sampling, and token id collection. Once generation completes, the sequence is marked as <code>finished</code> by the engine call and the scheduler clears it from the queue. In case generation is aborted, then the partially completed sequence is also cleared from the queue.</p>
+<p>We note an edge case in scheduler processing. In case block capacity is not fulfilled for a sequence, this would require waiting for the previous sequences to be finished. Since this can be expensive for longer contexts, the block pool will consist of a few blocks left idle. In order to maximize usage, we adopt the LIFO approach and try to match capacity with the next available request. In case block capacity is not met, the most recently admitted sequence is paused and sent back to the waiting queue while the other sequence matching the capacity may be admitted. Prefill and generation then resume for the paused sequence once it re-enters the pool.</p>
+<h3>Engine</h3>
+<p>The engine is the main entry point and the coordinator of the pipeline. It communicates with the running app thread via queues.</p>
+<p>The engine consists of 5 key operations; (1) loading the pretrained model, (2) adding requests, (3) stepping the decode operation at each step, (4) generating the next token via the model forward pass and sampling, and (5) post-processing the generated tokens as request output. We have already covered loading of the model, generation and post-processing of tokens. We look at request addition and stepping in detail.</p>
+<p>Each step of the engine consists of accepting incoming requests and passing them to the scheduler. In the same step, the engine also aborts generation of requests which are marked for abortion. Finished requests are checked and moved to the post-processing stage. These steps are managed via a threading lock which is held by the engine. Since the engine runs in its own separate thread, it holds the lock in order to protect queue access as the main runner app controls async queues and operations. Once the lock is freed and all requests are staged, the engine processes scheduled requests by passing them through the model, sampling tokens and updating their corresponding sequence objects.</p>
+<p>The <code>_has_unfinished</code> function is accessed by the main thread to keep the app event loop running for submitted requests. When the function returns False and all other requests have finished and exited the queue, the app shuts down.</p>
+<h3>Runner</h3>
+<p>Finally, we discuss the controller of the inference engine. The runner is an async wrapper around our main engine. It is constructed via FastAPI and served via a minimal uvicorn server. The runner submits requests to the engine by adding them to the queue and checks if past requests have finished. It also steps the engine to prefill and decode tokens. These tokens are collected via their respective async queues and streamed to the user. Once the sequence is finished, the runner removes it from the async queue.</p>
+<p>Our runner architecture is similar to OpenAI&rsquo;s chat completions API. Each user is handed a request ID and an async queue. The runner controls all async queues while the engine runs in its own thread. Tokens are passed and fetched via these async queues. These are then chunked into serialized JSONs for streaming.</p>
+<h3>Future Steps</h3>
+<p>While our minimal pipeline aims to best replicate modern inference engines, there are design decisions which can further strengthen the implementation.</p>
+<ul>
+<li>A fault-tolerant design will check the prefill, decode and post-processing stages with retries and timeouts. This will prevent request drops and the user will be aware of where the error occurred in the pipeline.</li>
+<li>A future setup could implement rate limiting and request waiting via semaphore blocks in async queues. This would allow traffic to be moderated and in better memory management.</li>
+</ul>
+</body>
+</html>
