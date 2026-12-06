@@ -1,0 +1,180 @@
+@import url('https://fonts.googleapis.com/css?family=Raleway:800i');
+
+
+@font-face {
+  font-family: 'Computer Modern Bold';
+  src: url('font/cmunbx.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Computer Modern Serif';
+  src: url('font/cmunrm.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+}
+
+
+/* body#md is absolutely positioned, so the page background lives on html */
+html {
+    background: #161616;
+}
+
+body#md {
+    position: absolute;
+    font-family: "Computer Modern Bold", serif;
+    font-weight: 300;
+
+    text-align: justify;
+    left: 250px;
+    right: 250px;
+    margin: 0;
+    padding: 0;
+    max-width: none;
+    color: #e4e4e4;
+    background: #161616;
+    font-size: 16px;
+    padding-right: 20px;
+    overflow-x: hidden;
+    text-overflow: ellipses;
+}
+
+img {
+  height: 180px;
+  width: 190px;
+  border-radius: 10px;
+  box-shadow: 0 3px 10px 0 rgba(0, 0, 0, 0.6);
+  margin-right: 20px;
+  margin-bottom: 3px;
+  margin-top: 3px;
+}
+
+p {
+  text-align: justify;
+  font-family: "Computer Modern Serif", serif;
+}
+
+body#md a {
+  color: #7fa7ff;
+  text-decoration: none;
+}
+
+body#md a:hover {
+  text-decoration: underline;
+}
+
+
+h1 {
+  margin-left: 0px;
+  font-family: "Computer Modern Bold", serif;
+  font-size: 34px;
+  text-align: left;
+  color: #f5f5f5;
+}
+
+h2 {
+  margin-left: 0px;
+  font-family: "Computer Modern Bold", serif;
+  font-size: 24px;
+  text-align: left;
+  color: #f5f5f5;
+}
+
+b {
+  font-family: "Computer Modern Bold", serif;
+}
+
+pre {
+    background:  #242424;
+    color: #f0f0f0;
+    padding: 1rem;
+    border-radius: 8px;
+    border: 1px solid #333333;
+    overflow-x: auto;
+    font-family: "Fira Code", "Courier New", monospace;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+code {
+    font-family: inherit;
+}
+
+/* Markdeep code listings (e.g. the bibtex blocks) */
+.md pre.listing, .md div.listing, .md .listing code {
+    background: #242424;
+    color: #f0f0f0;
+}
+
+/* inline code, tables and quotes in pages built with md2html.py */
+.md p code, .md li code, .md td code, .md th code {
+    background: #2a2a2a;
+    color: #f0f0f0;
+}
+.md th, .md td { border-color: #444444; }
+.md th { background: #242424; }
+.md blockquote { border-left-color: #444444; color: #b0b0b0; }
+.md hr { border-top-color: #444444; }
+
+.flex-container {
+    display: flex;
+    align-items: center;
+    margin-bottom: 5px;
+}
+.flex-container img {
+    margin-right: 20px;
+}
+
+.md .longTOC {
+    width: 150px;
+    display: block;
+    border-right: 3px solid #E77500;
+    overflow-y:scroll;
+    font-size: 15px;
+    font-family: inherit;
+    background: #161616;
+
+    position: absolute;
+    top: 90px;
+    left:-190px;
+    bottom:0px;
+    margin: 0px;
+    padding: 0px;
+}
+
+/* no numbering of headings */
+.md h1:before, .md h2:before, .md h3:before, .md h4:before, .md h5:before, .md h6:before { content: none; }
+
+.md .longTOC a {
+    color: #e4e4e4;
+}
+
+.md .tocHeader, .md .tocNumber {
+    display: none;
+}
+
+.md a,
+.md div.title, contents, .md .tocHeader,
+.md h1, .md h2, .md h3, .md h4, .md h5, .md h6,
+.md .nonumberh1, .md .nonumberh2, .md .nonumberh3, .md .nonumberh4, .md .nonumberh5, .md .nonumberh6,
+.md .shortTOC, .md .mediumTOC, .md .longTOC {
+    font-family: inherit;
+}
+
+
+.md h2, .md h3, .md h4 {
+    border: none;
+}
+
+.md .tocTop {
+    display: inline;
+}
+
+.md div.title, .md div.subtitle {
+    text-align: left;
+}
+
+.md div.afterTitles {
+    height: 90px;
+}

@@ -16,11 +16,6 @@ We utilize these design decisions to construct a small web-scale pretraining pip
 
 The full pipeline is available [here](https://github.com/karush17/data-pipelines/tree/main/web_scale).
 
-```python
-def hello():
-    print("Hello World.")
-```
-
 
 ## Pipeline Design
 

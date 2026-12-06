@@ -122,10 +122,6 @@ window.MathJax = {
 <li>Configurable scale - Finally, we design the pipeline as a customizable module which can be scaled up or down depending on the number of records. Worker pool sizes can be increased or reduced and each stage is isolated from the previous stage allowing for storing intermediate processed records.</li>
 </ul>
 <p>The full pipeline is available <a href="https://github.com/karush17/data-pipelines/tree/main/web_scale">here</a>.</p>
-<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">hello</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Hello World.&quot;</span><span class="p">)</span>
-</code></pre></div>
-
 <h2>Pipeline Design</h2>
 <h3>WET Downloads</h3>
 <p>The first stage consists of downloading WET records from Common Crawl. We fix a <code>crawl_id</code> from which we download 10 records. The path for each of the 10 records is stored in the raw <code>wet.paths.gz</code>. These 10 paths, when extracted, each correspond to a <code>warc.wet</code> file which consists of textual records. Since WET records are large in size and can amount to thousands for a given crawl ID, the download stage is designed to be fault-tolerant. Each download is retried for a number of attempts and HTTP server errors allow for restarting the download after a backoff delay. </p>
