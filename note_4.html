@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LMSYS SFT Chat Pipeline</title>
+<style>
+.highlight .hll { }
+.highlight {  color: #F8F8F2 }
+.highlight .c { color: #959077 } /* Comment */
+.highlight .err { color: #ED007E; } /* Error */
+.highlight .esc { color: #F8F8F2 } /* Escape */
+.highlight .g { color: #F8F8F2 } /* Generic */
+.highlight .k { color: #66D9EF } /* Keyword */
+.highlight .l { color: #AE81FF } /* Literal */
+.highlight .n { color: #F8F8F2 } /* Name */
+.highlight .o { color: #FF4689 } /* Operator */
+.highlight .x { color: #F8F8F2 } /* Other */
+.highlight .p { color: #F8F8F2 } /* Punctuation */
+.highlight .ch { color: #959077 } /* Comment.Hashbang */
+.highlight .cm { color: #959077 } /* Comment.Multiline */
+.highlight .cp { color: #959077 } /* Comment.Preproc */
+.highlight .cpf { color: #959077 } /* Comment.PreprocFile */
+.highlight .c1 { color: #959077 } /* Comment.Single */
+.highlight .cs { color: #959077 } /* Comment.Special */
+.highlight .gd { color: #FF4689 } /* Generic.Deleted */
+.highlight .ge { color: #F8F8F2; font-style: italic } /* Generic.Emph */
+.highlight .ges { color: #F8F8F2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #F8F8F2 } /* Generic.Error */
+.highlight .gh { color: #F8F8F2 } /* Generic.Heading */
+.highlight .gi { color: #A6E22E } /* Generic.Inserted */
+.highlight .go { color: #66D9EF } /* Generic.Output */
+.highlight .gp { color: #FF4689; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { color: #F8F8F2; font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #959077 } /* Generic.Subheading */
+.highlight .gt { color: #F8F8F2 } /* Generic.Traceback */
+.highlight .kc { color: #66D9EF } /* Keyword.Constant */
+.highlight .kd { color: #66D9EF } /* Keyword.Declaration */
+.highlight .kn { color: #FF4689 } /* Keyword.Namespace */
+.highlight .kp { color: #66D9EF } /* Keyword.Pseudo */
+.highlight .kr { color: #66D9EF } /* Keyword.Reserved */
+.highlight .kt { color: #66D9EF } /* Keyword.Type */
+.highlight .ld { color: #E6DB74 } /* Literal.Date */
+.highlight .m { color: #AE81FF } /* Literal.Number */
+.highlight .s { color: #E6DB74 } /* Literal.String */
+.highlight .na { color: #A6E22E } /* Name.Attribute */
+.highlight .nb { color: #F8F8F2 } /* Name.Builtin */
+.highlight .nc { color: #A6E22E } /* Name.Class */
+.highlight .no { color: #66D9EF } /* Name.Constant */
+.highlight .nd { color: #A6E22E } /* Name.Decorator */
+.highlight .ni { color: #F8F8F2 } /* Name.Entity */
+.highlight .ne { color: #A6E22E } /* Name.Exception */
+.highlight .nf { color: #A6E22E } /* Name.Function */
+.highlight .nl { color: #F8F8F2 } /* Name.Label */
+.highlight .nn { color: #F8F8F2 } /* Name.Namespace */
+.highlight .nx { color: #A6E22E } /* Name.Other */
+.highlight .py { color: #F8F8F2 } /* Name.Property */
+.highlight .nt { color: #FF4689 } /* Name.Tag */
+.highlight .nv { color: #F8F8F2 } /* Name.Variable */
+.highlight .ow { color: #FF4689 } /* Operator.Word */
+.highlight .pm { color: #F8F8F2 } /* Punctuation.Marker */
+.highlight .w { color: #F8F8F2 } /* Text.Whitespace */
+.highlight .mb { color: #AE81FF } /* Literal.Number.Bin */
+.highlight .mf { color: #AE81FF } /* Literal.Number.Float */
+.highlight .mh { color: #AE81FF } /* Literal.Number.Hex */
+.highlight .mi { color: #AE81FF } /* Literal.Number.Integer */
+.highlight .mo { color: #AE81FF } /* Literal.Number.Oct */
+.highlight .sa { color: #E6DB74 } /* Literal.String.Affix */
+.highlight .sb { color: #E6DB74 } /* Literal.String.Backtick */
+.highlight .sc { color: #E6DB74 } /* Literal.String.Char */
+.highlight .dl { color: #E6DB74 } /* Literal.String.Delimiter */
+.highlight .sd { color: #E6DB74 } /* Literal.String.Doc */
+.highlight .s2 { color: #E6DB74 } /* Literal.String.Double */
+.highlight .se { color: #AE81FF } /* Literal.String.Escape */
+.highlight .sh { color: #E6DB74 } /* Literal.String.Heredoc */
+.highlight .si { color: #E6DB74 } /* Literal.String.Interpol */
+.highlight .sx { color: #E6DB74 } /* Literal.String.Other */
+.highlight .sr { color: #E6DB74 } /* Literal.String.Regex */
+.highlight .s1 { color: #E6DB74 } /* Literal.String.Single */
+.highlight .ss { color: #E6DB74 } /* Literal.String.Symbol */
+.highlight .bp { color: #F8F8F2 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #A6E22E } /* Name.Function.Magic */
+.highlight .vc { color: #F8F8F2 } /* Name.Variable.Class */
+.highlight .vg { color: #F8F8F2 } /* Name.Variable.Global */
+.highlight .vi { color: #F8F8F2 } /* Name.Variable.Instance */
+.highlight .vm { color: #F8F8F2 } /* Name.Variable.Magic */
+.highlight .il { color: #AE81FF } /* Literal.Number.Integer.Long */
+.md table { border-collapse: collapse; margin: 1em 0; }
+.md th, .md td { border: 1px solid #ccc; padding: 4px 10px; text-align: left; }
+.md th { background: #f3f3f3; }
+.md blockquote { margin: 1em 0; padding: 0 1em; border-left: 4px solid #ddd; color: #555; }
+.md hr { border: none; border-top: 1px solid #ccc; margin: 2em 0; }
+.md p code, .md li code, .md td code, .md th code {
+  font-family: "Fira Code", "Courier New", monospace; font-size: 0.9em;
+  background: #f0f0f0; padding: 1px 4px; border-radius: 4px; }
+.md pre code { background: none; padding: 0; font-size: inherit; }
+.md .flex-container p { margin: 0; }
+.md li, .md td, .md dd, .md dt, .md blockquote {
+  font-family: "Computer Modern Serif", serif; }  /* body#md uses the bold face */
+.md li b, .md td b, .md th, .md dt { font-family: "Computer Modern Bold", serif; }
+.md .MathJax_Display, .md mjx-container[display="true"] { overflow-x: auto; }
+</style>
+<link rel="stylesheet" href="style.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']],
+         processEscapes: false },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body id="md" class="md">
+<h1>LMSYS SFT Chat Pipeline</h1>
+<p>December 2026.</p>
+<h2>Introduction</h2>
+<p>Data pipelines of today have a predefined schema. This arises due to the format of chat completions which are used in acquiring responses from Large Language Models (LLMs). We build such a pipeline which supports and works with a fixed chat completion schema. The pipeline carries out individual processing steps while maintaining the same data structure for each conversation. During model training and loading time, the schema is converted to tensors while maintaining shard IDs. Using these IDs, one can trace back the tokenized conversation all the way back to the source of the data.</p>
+<p>Before we start, we formalize our data and model setup. We use the LMSYS-chat-1M dataset which consists of 1M turn-based conversations in different languages. Each conversation takes place between a user and a model (as assistant). Conversations vary in length and number of turns. Thus, each conversation is structured in the fixed chat completion schema wherein the <code>role</code> key denotes the role of the interactor (either user or assistant) and the <code>content</code> key contains the text response. We consider Qwen-2.5 7B instruct model for our setup. While we do not need the model, we use the pretrained tokenizer for tokenizing processed sequences and generating loss masks.</p>
+<p>The full pipeline can be accessed <a href="https://github.com/karush17/data-pipelines/tree/main/sft_pipeline">here</a>.</p>
+<h2>Pipeline Stages</h2>
+<p>We design the pipeline across three main operations. As a sanity check, one can conduct ingestion against a template schema to assess whether the data takes the desired structure.</p>
+<ul>
+<li>(Step 0) Ingestion - Check conversation samples against a template schema.</li>
+<li>(Step 1) Preprocessing - Filter chat completions for english language, complete assistant turns and correct order. Cleaning is followed by redaction of Personally Identifiable Information (PII).</li>
+<li>(Step 2) Judge Ratings - Rate each conversation for helpfulness and harmlessness using a fixed judge.</li>
+<li>(Step 3) Format and Split - Tokenize, pad and stack sequences. Generate loss masks for assistant tokens and split shards into training and test sets.</li>
+</ul>
+<h3>(Step 0) Ingestion</h3>
+<p>Validating the shape and structure of our data is an important sanity check for our pipeline. We validate the structure of samples by creating a dummy ingestion process. Ingestion loads conversation samples from <code>parquet</code> data files into template dataclasses. This allows us to check for the presence of all desired fields as well as field types for each column. We support the ingestion process with a manifest file. This allows resumption from the last-validated sample index.</p>
+<p>Upon running the ingestion process, we observe that samples of all 6 parquet shards contain the required <code>conversation_id</code>, <code>model</code>, <code>language</code>, <code>conversation</code> and <code>turns</code> columns. While there are other columns and metadata, we omit validation for these as our pipeline primarily requires conversation text and ids. </p>
+<h3>(Step 1) Preprocessing</h3>
+<p>Once the data schema is validated, we can begin preprocessing samples. The preprocessing stage consists of 4 operations:</p>
+<ul>
+<li>Language Filtering - We select samples where the language is English and discard other languages.</li>
+<li>Assistant Completions - We select samples where the assistant turns are complete. Incomplete text (due to token limits or partial responses) is omitted.</li>
+<li>Correct Turn Orders - We select samples where the order of turns is correct, i.e.- user \(\rightarrow\) assistant \(\rightarrow\) user \(\rightarrow \dots\). Other turn orders are discarded.</li>
+<li>PII Scrubbing - We scrub per-conversation turn text for PIIs. These are redacted with placeholders such as <code>&lt;NAME&gt;</code>, <code>&lt;IP_ADDRESS&gt;</code>, <code>&lt;EMAIL&gt;</code> and <code>&lt;PHONE&gt;</code>. </li>
+</ul>
+<p>These operations require iterating over all samples, all turns of each sample, and all text strings of each turn. We thus distribute this process across shards wherein a shard represents a parquet file. Further, we utilize an iterative functional design wherein individual steps are packed in a sequence of operations and performed one after another. Each process reads batched rows from a shard and filters for English over the language column. This account for the bulk of discarded samples as LMSYS contains frequent multilingual conversations. Following filtering, samples with incorrect order are dropped by checking for alternating turns ending with the assistant turn. Then samples with incomplete assistant turns are dropped. Finally, we redact per-turn text in leftover samples. We reserve this step for last as this requires iterating over all text strings. Thus, following filtering, redaction is performed on a reduced number of samples per shard. Cleaned samples are stored as parquets in <code>data/clean/&lt;SHARD_NAME&gt;</code> by maintaining a dedicated manifest in <code>data/manifest</code>.</p>
+<h3>(Step 2) Judge Ratings</h3>
+<p>SFT trains LLMs on selective high-quality datasets. Determining the quality of samples is an important step in this process. This step is carried out by rating conversations for a given set of criteria. LLMs are utilized as judges for rating conversations and flagging low-quality samples, if necessary. We implement this rating stage for all filtered samples.</p>
+<p>Judging a single sample requires passing the complete conversation to the judge along with a rating prompt. The prompt fixes the rating scale (1-5) and defines the rating criteria. We ask the judge to rate conversations for helpfulness and harmlessness. These two criteria determine the utility of LLMs as safe interaction tools and helpful assistants for human use. Based on these criteria, we construct a schema which is the desired structure of the judge response. Thus, rating a single sample includes passing the rating prompt, conversation and schema to the judge, acquiring the response, validating the score range, and saving scores to a manifest cache. We maintain a cache for each conversation as this minimizes repetitive rating and OpenRouter API credit usage. The cache takes the structure <code>{"conversation_id": id, "helpfulness": helpfulness, "harmlessness": harmlessness}</code>. Each sample is identified with its conversation ID. In the event of a failure, the worker process iterates over to the last processed row group of the parquet shard, checks for all conversation IDs against the cache, and only sends rating requests for the unprocessed ones. Once all conversations have been rated, a separate thread pool loads the cache and appends the two ratings as columns into parquets for each shard. The second worker starts writing only once the first worker has finished rating and exited its pool. The manifest cache is stored in <code>data/manifest/&lt;SHARD_NAME&gt;</code> with rated conversations in <code>data/rated/&lt;SHARD_NAME&gt;</code>.</p>
+<p>Due to the large number of conversations, a larger number of rating requests are made to the API. Further, some requests may take a longer time to process due to longer lengths. We circumvent these computational bottlenecks by using concurrency with a limited request budget per step. Our implementation uses <code>asyncio</code> with semaphore locks to constrain requests to 32 batches. Each request batch is processed concurrently via <code>gather</code> which returns ratings for the entire batch. While this induces minimal latency (in caching ratings once all requests are processed), rating requests are processed in separate threads resulting in overall efficiency gains.</p>
+<p>We additionally note that not all models on OpenRouter support an output schema structure. In such a case the request is not processed and this may lead to a silent bug. We catch these as exceptions via HTTP 404 and HTTP 429 request errors. Since this happens frequently for free models, we instead use the schema as a tool call request. This trick allows us to pass the schema into our request and obtain a structured response. The judge interprets the task as a tool function and executes the function with the required ratings as return arguments. Ratings are then extracted from the tool call result of the response as the main result is empty in such a case.</p>
+<h3>(Step 3) Format and Split</h3>
+<p>Cleaned and rated conversations can now be tokenized for SFT training. We utilize a pretrained tokenizer from Huggin Face and tokenize each parquet by loading it in batches. Each worker process in the pool processes one shard by loading a parquet, tokenizing conversations, padding and/or truncating the batch to <code>MAX_SEQ_LEN</code> and finally generating the loss mask. Tokenized batches and loss masks are stored as a <code>.pt</code> state dictionary mapping.</p>
+<p>The main step in postprocessing is the creation of loss mask. The mask marks 1 for assistant tokens and 0 for all other tokens (including user tokens and special tokens). Naively, this can be implemented by looping over the sequence, checking for start of turn and assistant token, and masking all tokens within that turn up till the end of turn token. However, looping over all tokenized sequences is expensive. Instead, the process can be vectorized by tensor operations. This vectorized operation was generated by Claude Opus 5.5.</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">assistant_loss_mask</span><span class="p">(</span><span class="n">input_ids</span><span class="p">,</span> <span class="n">im_start_id</span><span class="p">,</span> <span class="n">im_end_id</span><span class="p">,</span> <span class="n">assistant_id</span><span class="p">):</span>
+    <span class="n">B</span><span class="p">,</span> <span class="n">S</span> <span class="o">=</span> <span class="n">input_ids</span><span class="o">.</span><span class="n">shape</span>
+    <span class="n">is_start</span> <span class="o">=</span> <span class="n">input_ids</span> <span class="o">==</span> <span class="n">im_start_id</span>
+    <span class="n">is_end</span>   <span class="o">=</span> <span class="n">input_ids</span> <span class="o">==</span> <span class="n">im_end_id</span>
+
+    <span class="c1"># &lt;|im_start|&gt; immediately followed by the assistant role token opens a span</span>
+    <span class="n">next_is_asst</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">is_start</span><span class="p">)</span>
+    <span class="n">next_is_asst</span><span class="p">[:,</span> <span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">input_ids</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">:]</span> <span class="o">==</span> <span class="n">assistant_id</span>
+    <span class="n">opens</span> <span class="o">=</span> <span class="n">is_start</span> <span class="o">&amp;</span> <span class="n">next_is_asst</span>
+
+    <span class="c1"># Any im_start/im_end sets the state; everything else inherits it</span>
+    <span class="n">is_event</span> <span class="o">=</span> <span class="n">is_start</span> <span class="o">|</span> <span class="n">is_end</span>
+
+    <span class="c1"># Index of the most recent event at or before each position (-1 if none)</span>
+    <span class="n">pos</span>  <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">S</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">input_ids</span><span class="o">.</span><span class="n">device</span><span class="p">)</span><span class="o">.</span><span class="n">expand</span><span class="p">(</span><span class="n">B</span><span class="p">,</span> <span class="n">S</span><span class="p">)</span>
+    <span class="n">last</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">is_event</span><span class="p">,</span> <span class="n">pos</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">full_like</span><span class="p">(</span><span class="n">pos</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">cummax</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">values</span>
+
+    <span class="c1"># Inside an assistant span if the most recent event was an opener</span>
+    <span class="n">inside</span> <span class="o">=</span> <span class="n">opens</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">last</span><span class="o">.</span><span class="n">clamp</span><span class="p">(</span><span class="nb">min</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">last</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">)</span>
+
+    <span class="c1"># The im_start / im_end tokens themselves are never trained on</span>
+    <span class="k">return</span> <span class="n">inside</span> <span class="o">&amp;</span> <span class="o">~</span><span class="n">is_event</span>
+</code></pre></div>
+
+<p>Given tokenized ids, start-of-turn id, end-of-turn id, and assistant id, we create boolean masks for the start and end of a turn. These masks mark switch events wherein the turn switches from one party to another. We then identify all positions where the next token is the assistant id. We will now use the event mask and the next token assistant mask to create the final loss mask. First we create position indices for each sequence. We keep those positions where an event occurred (i.e.- start or end of a turn) and all other positions are marked by -1. A cumulative maximum over these positions retains the index of the latest event. That is, for a gathered array of <code>[-1, 1, -1, -1, 4, -1, -1]</code>, the operation returns <code>[-1, 1, 1, 1, 4, 4, 4]</code> where 1 and 4 are the indices where the turns switched. Based on these last event markers, we check whether we are inside an assistant&rsquo;s turn or not. That is, suppose the start id is true, and next assistant token id is true, we gather and retain the index of this event up till the next switch. The <code>inside = opens.gather(1, last.clamp(min=0)) &amp; (last &gt;= 0)</code> implements this by gathering booleans of such indices up till the next turn switch. We return this as our loss mask after marking start and end token ids themselves to false.</p>
+<h2>Future Steps</h2>
+<p>The data pipeline is scalable up to a few TBs of shard sizes. Beyond this, further improvements are required. We list a few of them below.</p>
+<ul>
+<li>Distributed processes operate per shard but process individual parquet files sequentially. One can make this scalable by initializing and operating pools across parquet files. Workers can then coordinate after processing a file and saving it in separate threads.</li>
+<li>Judge ratings use a lightweight free model which is rate-limited via the OpenRouter API. A more comprehensive approach could spend API credits for high-quality judge ratings.</li>
+<li>Our current concurrency setup is limited by the processing of all requests in a batched async job. A more optimized approach would initialize rating as a separate task and continuously send requests via the task. Ratings can then be fetched from an async queue. This prevents batch-wise blocking but may introduce backpressure on the queue.</li>
+<li>Our tokenization and padding operations use a maximum sequence length of 2048. However, a few LMSYS conversations are more than 5000 tokens. This leads to lower token retention at the cost of a lightweight scalable pipeline. Future steps can implement chunked processing of sequences following tokenization.</li>
+</ul>
+</body>
+</html>
