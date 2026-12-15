@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prefix-Cached Multi-Turn Chat Serving</title>
+<style>
+.highlight .hll { }
+.highlight {  color: #F8F8F2 }
+.highlight .c { color: #959077 } /* Comment */
+.highlight .err { color: #ED007E; } /* Error */
+.highlight .esc { color: #F8F8F2 } /* Escape */
+.highlight .g { color: #F8F8F2 } /* Generic */
+.highlight .k { color: #66D9EF } /* Keyword */
+.highlight .l { color: #AE81FF } /* Literal */
+.highlight .n { color: #F8F8F2 } /* Name */
+.highlight .o { color: #FF4689 } /* Operator */
+.highlight .x { color: #F8F8F2 } /* Other */
+.highlight .p { color: #F8F8F2 } /* Punctuation */
+.highlight .ch { color: #959077 } /* Comment.Hashbang */
+.highlight .cm { color: #959077 } /* Comment.Multiline */
+.highlight .cp { color: #959077 } /* Comment.Preproc */
+.highlight .cpf { color: #959077 } /* Comment.PreprocFile */
+.highlight .c1 { color: #959077 } /* Comment.Single */
+.highlight .cs { color: #959077 } /* Comment.Special */
+.highlight .gd { color: #FF4689 } /* Generic.Deleted */
+.highlight .ge { color: #F8F8F2; font-style: italic } /* Generic.Emph */
+.highlight .ges { color: #F8F8F2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #F8F8F2 } /* Generic.Error */
+.highlight .gh { color: #F8F8F2 } /* Generic.Heading */
+.highlight .gi { color: #A6E22E } /* Generic.Inserted */
+.highlight .go { color: #66D9EF } /* Generic.Output */
+.highlight .gp { color: #FF4689; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { color: #F8F8F2; font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #959077 } /* Generic.Subheading */
+.highlight .gt { color: #F8F8F2 } /* Generic.Traceback */
+.highlight .kc { color: #66D9EF } /* Keyword.Constant */
+.highlight .kd { color: #66D9EF } /* Keyword.Declaration */
+.highlight .kn { color: #FF4689 } /* Keyword.Namespace */
+.highlight .kp { color: #66D9EF } /* Keyword.Pseudo */
+.highlight .kr { color: #66D9EF } /* Keyword.Reserved */
+.highlight .kt { color: #66D9EF } /* Keyword.Type */
+.highlight .ld { color: #E6DB74 } /* Literal.Date */
+.highlight .m { color: #AE81FF } /* Literal.Number */
+.highlight .s { color: #E6DB74 } /* Literal.String */
+.highlight .na { color: #A6E22E } /* Name.Attribute */
+.highlight .nb { color: #F8F8F2 } /* Name.Builtin */
+.highlight .nc { color: #A6E22E } /* Name.Class */
+.highlight .no { color: #66D9EF } /* Name.Constant */
+.highlight .nd { color: #A6E22E } /* Name.Decorator */
+.highlight .ni { color: #F8F8F2 } /* Name.Entity */
+.highlight .ne { color: #A6E22E } /* Name.Exception */
+.highlight .nf { color: #A6E22E } /* Name.Function */
+.highlight .nl { color: #F8F8F2 } /* Name.Label */
+.highlight .nn { color: #F8F8F2 } /* Name.Namespace */
+.highlight .nx { color: #A6E22E } /* Name.Other */
+.highlight .py { color: #F8F8F2 } /* Name.Property */
+.highlight .nt { color: #FF4689 } /* Name.Tag */
+.highlight .nv { color: #F8F8F2 } /* Name.Variable */
+.highlight .ow { color: #FF4689 } /* Operator.Word */
+.highlight .pm { color: #F8F8F2 } /* Punctuation.Marker */
+.highlight .w { color: #F8F8F2 } /* Text.Whitespace */
+.highlight .mb { color: #AE81FF } /* Literal.Number.Bin */
+.highlight .mf { color: #AE81FF } /* Literal.Number.Float */
+.highlight .mh { color: #AE81FF } /* Literal.Number.Hex */
+.highlight .mi { color: #AE81FF } /* Literal.Number.Integer */
+.highlight .mo { color: #AE81FF } /* Literal.Number.Oct */
+.highlight .sa { color: #E6DB74 } /* Literal.String.Affix */
+.highlight .sb { color: #E6DB74 } /* Literal.String.Backtick */
+.highlight .sc { color: #E6DB74 } /* Literal.String.Char */
+.highlight .dl { color: #E6DB74 } /* Literal.String.Delimiter */
+.highlight .sd { color: #E6DB74 } /* Literal.String.Doc */
+.highlight .s2 { color: #E6DB74 } /* Literal.String.Double */
+.highlight .se { color: #AE81FF } /* Literal.String.Escape */
+.highlight .sh { color: #E6DB74 } /* Literal.String.Heredoc */
+.highlight .si { color: #E6DB74 } /* Literal.String.Interpol */
+.highlight .sx { color: #E6DB74 } /* Literal.String.Other */
+.highlight .sr { color: #E6DB74 } /* Literal.String.Regex */
+.highlight .s1 { color: #E6DB74 } /* Literal.String.Single */
+.highlight .ss { color: #E6DB74 } /* Literal.String.Symbol */
+.highlight .bp { color: #F8F8F2 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #A6E22E } /* Name.Function.Magic */
+.highlight .vc { color: #F8F8F2 } /* Name.Variable.Class */
+.highlight .vg { color: #F8F8F2 } /* Name.Variable.Global */
+.highlight .vi { color: #F8F8F2 } /* Name.Variable.Instance */
+.highlight .vm { color: #F8F8F2 } /* Name.Variable.Magic */
+.highlight .il { color: #AE81FF } /* Literal.Number.Integer.Long */
+.md table { border-collapse: collapse; margin: 1em 0; }
+.md th, .md td { border: 1px solid #ccc; padding: 4px 10px; text-align: left; }
+.md th { background: #f3f3f3; }
+.md blockquote { margin: 1em 0; padding: 0 1em; border-left: 4px solid #ddd; color: #555; }
+.md hr { border: none; border-top: 1px solid #ccc; margin: 2em 0; }
+.md p code, .md li code, .md td code, .md th code {
+  font-family: "Fira Code", "Courier New", monospace; font-size: 0.9em;
+  background: #f0f0f0; padding: 1px 4px; border-radius: 4px; }
+.md pre code { background: none; padding: 0; font-size: inherit; }
+.md .flex-container p { margin: 0; }
+.md li, .md td, .md dd, .md dt, .md blockquote {
+  font-family: "Computer Modern Serif", serif; }  /* body#md uses the bold face */
+.md li b, .md td b, .md th, .md dt { font-family: "Computer Modern Bold", serif; }
+.md .MathJax_Display, .md mjx-container[display="true"] { overflow-x: auto; }
+</style>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body id="md" class="md">
+<h1>Prefix-Cached Multi-Turn Chat Serving</h1>
+<p>December 2026.</p>
+<h2>Introduction</h2>
+<p>Modern inference pipelines stay compute-bound by maintaining a dedicated cache over keys and values of prompts. This is beneficial as it prevents recomputation and only new tokens need to be processed. The same idea is extended to histories of multi-turn chat conversations. Instead of repeating decoding over entire past turns, one can prefill keys and values of past turns from a <em>prefix</em> cache. This way, tokens for only the current turn are decoded. While this is feasible, the cache design is bottlenecked by memory size. Cache memory grows linearly with the length of the sequence as each new prefix is added to the cache. We circumvent this by implementing a Least Recently Used (LRU) cache. An LRU cache evicts entries that have the fewest hits and the most time spent in the cache.</p>
+<p>We design and implement the prefix cache using the LRU eviction strategy. As before, we first develop the structure of the code base and then implement the main cache using hashing.</p>
+<ul>
+<li>Config - This is a standard config file that stores model and cache parameters. The `Config object acts as the main parameter store, which is passed to other modules.</li>
+<li>Model - We implement the decoder-only transformer from Vaswani et al. with a pre-normalization scheme. All modules are implemented from scratch.</li>
+<li>Common - A common utility file that stores <code>KVCache</code> and <code>Request</code> objects which structure the handling of keys and values.</li>
+<li>Engine - Our main inference engine that receives user inputs, manages the cache, prefills keys and values, decodes tokens and yields user outputs.</li>
+<li>Main - The main entry point that calls our engine over chat turns.</li>
+</ul>
+<p>The full inference engine is available <a href="https://github.com/karush17/inference-engines/tree/main/prefix_cache">here</a>.</p>
+<h2>Class and Model Setup</h2>
+<p>We begin by setting up common modules and the transformer model. Common modules consist of <code>Request</code> and <code>KVCache</code> objects. A <code>Request</code> contains sequence-level data which is used during prefill and decode. The object is handed to the main generation function and tokens are collected by greedily sampling from model logits. The <code>KVCache</code> object stores key and value projections collected following prefill and decode. It is the central object that is stored in the cache. For each text prefix, the cache maps its token IDs to a <code>KVCache</code> object. Metadata such as reference counts and creation times are also stored, as these are later used by the LRU eviction policy.</p>
+<p>The model architecture consists of decoder-only transformer layers. We follow the architecture of Vaswani et al., consisting of an embedding layer, followed by sequential transformer blocks and the language modeling head. Each transformer block consists of layer normalization, causal multi-head self-attention, a residual connection from the input, layer normalization, a feedforward MLP with a ReLU nonlinearity and a residual connection from the attention output. The multi-head attention module is compatible with the prefill and decode stages, wherein cached keys and values are used during the projection stage. Each block returns its processed output and updated keys and values. Updated projections are stacked and stored in the cache.</p>
+<h2>Caching System Prompts and Chat Histories</h2>
+<p>At the core of prefix caching is hashing keys and values against their token IDs. We create separate hashes for system prompts and chat histories. Our main motivation for this decision is that system hashes, unlike private user histories, can be saved to disk and used across conversations.</p>
+<p>Each of the two hashes is a mapping from token IDs to tuples of <code>(keys, values)</code> tensors. Processing a request via the cache involves three steps.</p>
+<ul>
+<li><code>check_cache</code> - Retrieve keys and values for the longest matching prefix, if they exist.</li>
+<li><code>update_cache</code> - Store updated keys and values for the generated prefix/token.</li>
+<li><code>evict_from_cache</code> - Execute the LRU eviction policy on cache.</li>
+</ul>
+<h3><code>check_cache</code></h3>
+<p>The cache is checked upon receiving a turn request from the user. System prompt tokens and past-turn tokens are together passed to the check function. The function checks both caches by searching for the longest matching prefix. If such a prefix exists, the function increases its reference count, updates its hit timestamp, and returns the keys and values.</p>
+<h3><code>update_cache</code></h3>
+<p>Following one step of token generation, updated keys, values and token IDs are passed to the update function. The function checks if the token ID sequence is not present in the hash. If that is the case, then a new <code>KVCache</code> object is created, storing copies of the keys and values, and added to the cache.</p>
+<h3><code>evict_from_cache</code></h3>
+<p>The eviction function implements the LRU policy. Both caches are iterated over and their token ID sequences are filtered for unused items, i.e.- all items with reference counts of 0. From this smaller set, the function removes the one that were created the earliest. Removals are not atomic. We let the cache grow over its set threshold and compute the number of excess elements. These excess elements are removed when the cache is updated, i.e.- eviction takes place after every call to <code>update_cache</code>.</p>
+<h2>Future Steps</h2>
+<p>Various improvements are possible for our current implementation. We discuss a few of these design decisions are listed below.</p>
+<ul>
+<li>The cache is restricted to one conversation and one specific user. Larger caches can extend to chat histories across users, workplaces, or enterprise groups. This would require scaling the cache across replicas and hosting a distributed and hierarchical cache. The hierarchy of the cache will further allow reuse of keys and values only in selected conversations.</li>
+<li>The cache maintains two separate hashes, one for system prompts and the other for chat histories. Since system prompts are prefixes to every chat history, a common hash may be utilized. Keys and values of system prompts can be marked by a <code>safe</code> flag, shielding them from eviction.</li>
+<li>Our prefix matching strategy checks for exact prefix hits. However, two cache items may be similar in prefix but have different reference counts and creation timestamps. This adds redundant memory that may be freed early to accommodate other items. An additional similarity-based policy can be utilized to minimize similar items in the cache. For instance, a prefix item with a high cosine similarity or high word overlap can be denied admission.</li>
+<li>Our model is a toy transformer with greedy decoding. A more natural choice would be to implement a larger transformer with top-k sampling or beam search decoding.</li>
+</ul>
+</body>
+</html>
