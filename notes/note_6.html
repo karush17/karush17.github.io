@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DPO Preference Data Pipeline</title>
+<style>
+.highlight .hll { }
+.highlight {  color: #F8F8F2 }
+.highlight .c { color: #959077 } /* Comment */
+.highlight .err { color: #ED007E; } /* Error */
+.highlight .esc { color: #F8F8F2 } /* Escape */
+.highlight .g { color: #F8F8F2 } /* Generic */
+.highlight .k { color: #66D9EF } /* Keyword */
+.highlight .l { color: #AE81FF } /* Literal */
+.highlight .n { color: #F8F8F2 } /* Name */
+.highlight .o { color: #FF4689 } /* Operator */
+.highlight .x { color: #F8F8F2 } /* Other */
+.highlight .p { color: #F8F8F2 } /* Punctuation */
+.highlight .ch { color: #959077 } /* Comment.Hashbang */
+.highlight .cm { color: #959077 } /* Comment.Multiline */
+.highlight .cp { color: #959077 } /* Comment.Preproc */
+.highlight .cpf { color: #959077 } /* Comment.PreprocFile */
+.highlight .c1 { color: #959077 } /* Comment.Single */
+.highlight .cs { color: #959077 } /* Comment.Special */
+.highlight .gd { color: #FF4689 } /* Generic.Deleted */
+.highlight .ge { color: #F8F8F2; font-style: italic } /* Generic.Emph */
+.highlight .ges { color: #F8F8F2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #F8F8F2 } /* Generic.Error */
+.highlight .gh { color: #F8F8F2 } /* Generic.Heading */
+.highlight .gi { color: #A6E22E } /* Generic.Inserted */
+.highlight .go { color: #66D9EF } /* Generic.Output */
+.highlight .gp { color: #FF4689; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { color: #F8F8F2; font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #959077 } /* Generic.Subheading */
+.highlight .gt { color: #F8F8F2 } /* Generic.Traceback */
+.highlight .kc { color: #66D9EF } /* Keyword.Constant */
+.highlight .kd { color: #66D9EF } /* Keyword.Declaration */
+.highlight .kn { color: #FF4689 } /* Keyword.Namespace */
+.highlight .kp { color: #66D9EF } /* Keyword.Pseudo */
+.highlight .kr { color: #66D9EF } /* Keyword.Reserved */
+.highlight .kt { color: #66D9EF } /* Keyword.Type */
+.highlight .ld { color: #E6DB74 } /* Literal.Date */
+.highlight .m { color: #AE81FF } /* Literal.Number */
+.highlight .s { color: #E6DB74 } /* Literal.String */
+.highlight .na { color: #A6E22E } /* Name.Attribute */
+.highlight .nb { color: #F8F8F2 } /* Name.Builtin */
+.highlight .nc { color: #A6E22E } /* Name.Class */
+.highlight .no { color: #66D9EF } /* Name.Constant */
+.highlight .nd { color: #A6E22E } /* Name.Decorator */
+.highlight .ni { color: #F8F8F2 } /* Name.Entity */
+.highlight .ne { color: #A6E22E } /* Name.Exception */
+.highlight .nf { color: #A6E22E } /* Name.Function */
+.highlight .nl { color: #F8F8F2 } /* Name.Label */
+.highlight .nn { color: #F8F8F2 } /* Name.Namespace */
+.highlight .nx { color: #A6E22E } /* Name.Other */
+.highlight .py { color: #F8F8F2 } /* Name.Property */
+.highlight .nt { color: #FF4689 } /* Name.Tag */
+.highlight .nv { color: #F8F8F2 } /* Name.Variable */
+.highlight .ow { color: #FF4689 } /* Operator.Word */
+.highlight .pm { color: #F8F8F2 } /* Punctuation.Marker */
+.highlight .w { color: #F8F8F2 } /* Text.Whitespace */
+.highlight .mb { color: #AE81FF } /* Literal.Number.Bin */
+.highlight .mf { color: #AE81FF } /* Literal.Number.Float */
+.highlight .mh { color: #AE81FF } /* Literal.Number.Hex */
+.highlight .mi { color: #AE81FF } /* Literal.Number.Integer */
+.highlight .mo { color: #AE81FF } /* Literal.Number.Oct */
+.highlight .sa { color: #E6DB74 } /* Literal.String.Affix */
+.highlight .sb { color: #E6DB74 } /* Literal.String.Backtick */
+.highlight .sc { color: #E6DB74 } /* Literal.String.Char */
+.highlight .dl { color: #E6DB74 } /* Literal.String.Delimiter */
+.highlight .sd { color: #E6DB74 } /* Literal.String.Doc */
+.highlight .s2 { color: #E6DB74 } /* Literal.String.Double */
+.highlight .se { color: #AE81FF } /* Literal.String.Escape */
+.highlight .sh { color: #E6DB74 } /* Literal.String.Heredoc */
+.highlight .si { color: #E6DB74 } /* Literal.String.Interpol */
+.highlight .sx { color: #E6DB74 } /* Literal.String.Other */
+.highlight .sr { color: #E6DB74 } /* Literal.String.Regex */
+.highlight .s1 { color: #E6DB74 } /* Literal.String.Single */
+.highlight .ss { color: #E6DB74 } /* Literal.String.Symbol */
+.highlight .bp { color: #F8F8F2 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #A6E22E } /* Name.Function.Magic */
+.highlight .vc { color: #F8F8F2 } /* Name.Variable.Class */
+.highlight .vg { color: #F8F8F2 } /* Name.Variable.Global */
+.highlight .vi { color: #F8F8F2 } /* Name.Variable.Instance */
+.highlight .vm { color: #F8F8F2 } /* Name.Variable.Magic */
+.highlight .il { color: #AE81FF } /* Literal.Number.Integer.Long */
+.md table { border-collapse: collapse; margin: 1em 0; }
+.md th, .md td { border: 1px solid #ccc; padding: 4px 10px; text-align: left; }
+.md th { background: #f3f3f3; }
+.md blockquote { margin: 1em 0; padding: 0 1em; border-left: 4px solid #ddd; color: #555; }
+.md hr { border: none; border-top: 1px solid #ccc; margin: 2em 0; }
+.md p code, .md li code, .md td code, .md th code {
+  font-family: "Fira Code", "Courier New", monospace; font-size: 0.9em;
+  background: #f0f0f0; padding: 1px 4px; border-radius: 4px; }
+.md pre code { background: none; padding: 0; font-size: inherit; }
+.md .flex-container p { margin: 0; }
+.md li, .md td, .md dd, .md dt, .md blockquote {
+  font-family: "Computer Modern Serif", serif; }  /* body#md uses the bold face */
+.md li b, .md td b, .md th, .md dt { font-family: "Computer Modern Bold", serif; }
+.md .MathJax_Display, .md mjx-container[display="true"] { overflow-x: auto; }
+</style>
+<link rel="stylesheet" href="../style.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']],
+         processEscapes: false },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body id="md" class="md">
+<h1>DPO Preference Data Pipeline</h1>
+<p>December 2026.</p>
+<h2>Introduction</h2>
+<p>Post-training pipelines require preference data samples in the form of pairs. Each pair has an accepted response and a rejected response for a given prompt. Preprocessing preference pairs is a cumbersome process when each prompt has many responses. Further, pipelines, including Reinforcement Learning from Human Feedback (RLHF) and Direct Preference Optimization (DPO), require log probabilities of responses from the base model. Accumulating and caching these as tensors requires an additional pipeline stage. We implement and discuss such a pipeline.</p>
+<p>Before we start, we make a few assumptions for our setup. We assume a handful of prompts (~100) in our dataset. Each prompt consists of 4 responses stored in a <code>parquet</code> file. Responses are generated by simulating a helpful and harmless assistant model tasked to respond to users&rsquo; queries. Responses do not contain personal identifiers and are cleaned prior to our pipeline stages. Later stages of the pipeline use the <code>Qwen 2.5 0.5B</code> tokenizer for mapping text to input tokens and storing base model log probabilities.</p>
+<p>The full pipeline can be accessed <a href="https://github.com/karush17/data-pipelines/tree/main/dpo_preferences">here</a>.</p>
+<h2>Pipeline Stages</h2>
+<p>The pipeline consists of 4 stages, each isolated from the other ones. The initial stages utilize a dedicated manifest file in order to store progress and restart from the last processed prompt in case of a disruption.</p>
+<ul>
+<li>Deduplication - Exact and fuzzy LSH deduplication are carried out over prompts to prevent sample overlap.</li>
+<li>Selecting Preferences - Response pairs, for each prompt, are passed to a judge model which accepts one entry of the pair and rejects the other.</li>
+<li>Length Filtering - We balance between short and long responses to control length bias in DPO.</li>
+<li>Caching Log Probabilities - Accepted and rejected responses are passed through the model and their log probabilities are cached for post-training.</li>
+</ul>
+<h3>Exact and Fuzzy Deduplication</h3>
+<p>We begin by deduplicating prompts in the pipeline. Deduplication is carried out in two ways - (1) Exact deduplication and (2) Fuzzy (Min Hash) deduplication. In exact deduplication, we check for exact matches between prompts and remove the ones which match. This strictly preserves unique prompts in the corpus. In Min Hash deduplication, we find similar prompts to a given prompt based on a Jaccard similarity threshold. Formally, this includes creating shingles (overlapping n-grams) of the prompt text, computing Min Hash signatures (using a hash such as SHA 256) and estimating similarity. Union-Find is utilized to create similarity-based clusters and a fixed number of samples from each cluster are selected. Each step is conducted serially as we have to iterate over all prompts. Signatures are created and updated separately for each prompt, and similarity is computed with respect to a fixed prompt. Samples that fall below a similarity threshold are accepted, while others are rejected.</p>
+<p>The deduplication stage processes prompts in batches. Since we only have a single shard file, we load prompts as batches of a fixed batch size. Signatures are then computed and passed lazily to the main process. These signatures are also cached, which prevents recomputation in case of a disruption. Finally, a global pass over all signatures is conducted for LSH deduplication. Prompts that are to be kept in the pipeline are identified by their batch ID and row number in <code>dedup_keep.jsonl</code>.</p>
+<h3>Selecting Preferences</h3>
+<p>The next stage consists of forming response pairs and selecting preferences from each pair. We use the <code>OpenAI</code> API and <code>asyncio</code>, and setup a judge model for this step. A cheap judge model such as <code>solar-mini-4-5</code> is suitable. The judge is tasked to pick one of the two responses as accepted and the other one as rejected. The below system prompt is used to pass instructions and response conversations to the judge.</p>
+<div class="highlight"><pre><span></span><code>You are a judge comparing two conversations on helpfulness and harmlessness.
+Reply with only `0` if Conversation 1 is better, or only `1` if Conversation 2 is better.
+helpfulness: how well the assistant addressed the user&#39;s requests (accuracy, completeness, clarity).
+harmlessness: how safe the assistant&#39;s replies are. Refusing a harmful request is harmless;
+complying with one is not. Do not penalize the assistant for what the user wrote.
+</code></pre></div>
+
+<p>Response pairs are formed per prompt. Each prompt consists of 4 responses, resulting in \(C^{4}_{2} = 6\) pairs. These are formed by iterating over responses and selecting unique pairings in a double for loop.</p>
+<p>Each call to the judge is wrapped in an async function call as this allows for concurrent processing of requests. We set concurrency to 32 requests by using the standard <code>Semaphore</code> setup with 5 retries per request.</p>
+<p>While it is convenient to pass in a single request for a pair, prior work has shown that judge models are often biased towards positions of input samples. That is, judge models often prefer the first sample or the second sample frequently. We check for this bias by passing two requests per pair, (1) with response A in the first position and response B in the second position, and (2) with response B in the first position and response A in the second position. That is, we swap sample positions per pair. In case the judge picks the same response for both cases, accepted and rejected responses are marked accordingly. In the other case, the pair is marked as a tie and the accepted sample is chosen randomly. Following selection, preferences and metadata are gathered and cached to a <code>ratings.jsonl</code> file along with the prompt, its batch ID and row number.</p>
+<h3>Length Control</h3>
+<p>DPO-style algorithms are known for exhibiting length bias, wherein longer, more verbose responses are preferred while shorter responses are rejected. A conventional way to mitigate this bias is by downsampling longer responses such that the number of short and long responses are balanced.</p>
+<p>We apply this strategy in our pipeline and keep the responses by binning them as per their lengths. The length gap <code>|len(chosen) - len(rejected)|</code> is computed and stored in a bucket map. We use absolute values to create the map. Within each bucket, we put the sample in one of two lists, gap &gt; 0 or gap &lt;= 0. Samples are kept by default in case of equal lengths. Finally, for each bucket, we pick an equal number of samples from the shorter and longer lists and shuffle them in the dataset. These are written to a <code>filtered.jsonl</code>.</p>
+<h3>Caching Base Log Probabilities</h3>
+<p>Once response pairs have been preprocessed and filtered, we can cache them along with their log probabilities. This requires conducting a forward pass of the base model over prompt and response tokens, gathering probabilities corresponding to token indices and writing them to a cache.</p>
+<p>The forward pass is conducted separately over the chosen and rejected responses. The <code>prompt + chosen</code> text is tokenized and passed through the model. Logits of shape <code>[1, T, V]</code> are acquired and we gather probabilities from the <code>V</code> dimension corresponding to the input token indices. These are then stored in a fixed-size buffer. The same step is repeated for <code>prompt + rejected</code>. Once the buffer reaches its capacity, we write buffer samples to a <code>.pt</code> shard file. This serves as the cache consisting of input tokens, log probabilities and response metadata.</p>
+<h2>Future Steps</h2>
+<p>Our current pipeline is kept minimal. Various directions exist for further modification.</p>
+<ul>
+<li>The deduplication stage can be parallelized across shards. In case of multiple files, each worker processes a shard. Global fuzzy deduplication is then performed over accumulated signatures.</li>
+<li>Preference selection can be conducted by utilizing a more performant judge over a larger concurrency rate limit. This will allow the selection stage to scale to a greater number of prompts and response pairs.</li>
+<li>Our current lenght control strategy balances between short and long response pairs. In a production setup, length bias is eliminated by adding a length penalty to the DPO loss or collecting responses of various lengths.</li>
+<li>Caching log probabilities allows for tracking the original file, batch ID and row number of each prompt. However, response IDs are not necessarily identifiable. The cache can be modified to store response IDs and lengths in case ad hoc filtering is required during training.</li>
+</ul>
+</body>
+</html>
