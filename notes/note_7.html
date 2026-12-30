@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midtraining Plan for a 70B Model</title>
+<style>
+.highlight .hll { }
+.highlight {  color: #F8F8F2 }
+.highlight .c { color: #959077 } /* Comment */
+.highlight .err { color: #ED007E; } /* Error */
+.highlight .esc { color: #F8F8F2 } /* Escape */
+.highlight .g { color: #F8F8F2 } /* Generic */
+.highlight .k { color: #66D9EF } /* Keyword */
+.highlight .l { color: #AE81FF } /* Literal */
+.highlight .n { color: #F8F8F2 } /* Name */
+.highlight .o { color: #FF4689 } /* Operator */
+.highlight .x { color: #F8F8F2 } /* Other */
+.highlight .p { color: #F8F8F2 } /* Punctuation */
+.highlight .ch { color: #959077 } /* Comment.Hashbang */
+.highlight .cm { color: #959077 } /* Comment.Multiline */
+.highlight .cp { color: #959077 } /* Comment.Preproc */
+.highlight .cpf { color: #959077 } /* Comment.PreprocFile */
+.highlight .c1 { color: #959077 } /* Comment.Single */
+.highlight .cs { color: #959077 } /* Comment.Special */
+.highlight .gd { color: #FF4689 } /* Generic.Deleted */
+.highlight .ge { color: #F8F8F2; font-style: italic } /* Generic.Emph */
+.highlight .ges { color: #F8F8F2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #F8F8F2 } /* Generic.Error */
+.highlight .gh { color: #F8F8F2 } /* Generic.Heading */
+.highlight .gi { color: #A6E22E } /* Generic.Inserted */
+.highlight .go { color: #66D9EF } /* Generic.Output */
+.highlight .gp { color: #FF4689; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { color: #F8F8F2; font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #959077 } /* Generic.Subheading */
+.highlight .gt { color: #F8F8F2 } /* Generic.Traceback */
+.highlight .kc { color: #66D9EF } /* Keyword.Constant */
+.highlight .kd { color: #66D9EF } /* Keyword.Declaration */
+.highlight .kn { color: #FF4689 } /* Keyword.Namespace */
+.highlight .kp { color: #66D9EF } /* Keyword.Pseudo */
+.highlight .kr { color: #66D9EF } /* Keyword.Reserved */
+.highlight .kt { color: #66D9EF } /* Keyword.Type */
+.highlight .ld { color: #E6DB74 } /* Literal.Date */
+.highlight .m { color: #AE81FF } /* Literal.Number */
+.highlight .s { color: #E6DB74 } /* Literal.String */
+.highlight .na { color: #A6E22E } /* Name.Attribute */
+.highlight .nb { color: #F8F8F2 } /* Name.Builtin */
+.highlight .nc { color: #A6E22E } /* Name.Class */
+.highlight .no { color: #66D9EF } /* Name.Constant */
+.highlight .nd { color: #A6E22E } /* Name.Decorator */
+.highlight .ni { color: #F8F8F2 } /* Name.Entity */
+.highlight .ne { color: #A6E22E } /* Name.Exception */
+.highlight .nf { color: #A6E22E } /* Name.Function */
+.highlight .nl { color: #F8F8F2 } /* Name.Label */
+.highlight .nn { color: #F8F8F2 } /* Name.Namespace */
+.highlight .nx { color: #A6E22E } /* Name.Other */
+.highlight .py { color: #F8F8F2 } /* Name.Property */
+.highlight .nt { color: #FF4689 } /* Name.Tag */
+.highlight .nv { color: #F8F8F2 } /* Name.Variable */
+.highlight .ow { color: #FF4689 } /* Operator.Word */
+.highlight .pm { color: #F8F8F2 } /* Punctuation.Marker */
+.highlight .w { color: #F8F8F2 } /* Text.Whitespace */
+.highlight .mb { color: #AE81FF } /* Literal.Number.Bin */
+.highlight .mf { color: #AE81FF } /* Literal.Number.Float */
+.highlight .mh { color: #AE81FF } /* Literal.Number.Hex */
+.highlight .mi { color: #AE81FF } /* Literal.Number.Integer */
+.highlight .mo { color: #AE81FF } /* Literal.Number.Oct */
+.highlight .sa { color: #E6DB74 } /* Literal.String.Affix */
+.highlight .sb { color: #E6DB74 } /* Literal.String.Backtick */
+.highlight .sc { color: #E6DB74 } /* Literal.String.Char */
+.highlight .dl { color: #E6DB74 } /* Literal.String.Delimiter */
+.highlight .sd { color: #E6DB74 } /* Literal.String.Doc */
+.highlight .s2 { color: #E6DB74 } /* Literal.String.Double */
+.highlight .se { color: #AE81FF } /* Literal.String.Escape */
+.highlight .sh { color: #E6DB74 } /* Literal.String.Heredoc */
+.highlight .si { color: #E6DB74 } /* Literal.String.Interpol */
+.highlight .sx { color: #E6DB74 } /* Literal.String.Other */
+.highlight .sr { color: #E6DB74 } /* Literal.String.Regex */
+.highlight .s1 { color: #E6DB74 } /* Literal.String.Single */
+.highlight .ss { color: #E6DB74 } /* Literal.String.Symbol */
+.highlight .bp { color: #F8F8F2 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #A6E22E } /* Name.Function.Magic */
+.highlight .vc { color: #F8F8F2 } /* Name.Variable.Class */
+.highlight .vg { color: #F8F8F2 } /* Name.Variable.Global */
+.highlight .vi { color: #F8F8F2 } /* Name.Variable.Instance */
+.highlight .vm { color: #F8F8F2 } /* Name.Variable.Magic */
+.highlight .il { color: #AE81FF } /* Literal.Number.Integer.Long */
+.md table { border-collapse: collapse; margin: 1em 0; }
+.md th, .md td { border: 1px solid #ccc; padding: 4px 10px; text-align: left; }
+.md th { background: #f3f3f3; }
+.md blockquote { margin: 1em 0; padding: 0 1em; border-left: 4px solid #ddd; color: #555; }
+.md hr { border: none; border-top: 1px solid #ccc; margin: 2em 0; }
+.md p code, .md li code, .md td code, .md th code {
+  font-family: "Fira Code", "Courier New", monospace; font-size: 0.9em;
+  background: #f0f0f0; padding: 1px 4px; border-radius: 4px; }
+.md pre code { background: none; padding: 0; font-size: inherit; }
+.md .flex-container p { margin: 0; }
+.md li, .md td, .md dd, .md dt, .md blockquote {
+  font-family: "Computer Modern Serif", serif; }  /* body#md uses the bold face */
+.md li b, .md td b, .md th, .md dt { font-family: "Computer Modern Bold", serif; }
+.md .MathJax_Display, .md mjx-container[display="true"] { overflow-x: auto; }
+</style>
+<link rel="stylesheet" href="../style.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']],
+         processEscapes: false },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body id="md" class="md">
+<h1>Midtraining Plan for a 70B Model</h1>
+<p>December 2026.</p>
+<h2>Introduction</h2>
+<p>Pretraining requires planning runs to better utilize GPUs over a cluster. This process consists of constructing a plan, refining it and finalizing it so that the final training setup is compute-bound, i.e.- GPU utilization is at its empirical maximum. A communication-bound plan, on the other hand, wastes GPU hours, minimizes goodput, and may result in frequent infrastructure failures such as straggler GPUs or crashed nodes. Here, we construct a compute-bound training plan for a 70B model. The purpose of this exercise is to cover and optimize for aspects seen in frontier-level training pipelines. We specifically focus on the midtraining stage, where the model has already been pretrained on a corpus and awaits continual training on newly accumulated data.</p>
+<h2>Cluster Hardware, Model and Data Setup</h2>
+<p>We begin by fixing our hardware and model setup and making a few assumptions about our cluster setting. We select H100 GPUs as our accelerators as these are widely available and serve as the modern standard for efficient training. A single H100 GPU has the following specifications - </p>
+<ul>
+<li>Peak BF16 compute FLOPs - 990 TFLOP/s (amount of floating point operations conducted per second)</li>
+<li>HBM Bandwidth - 3.30 TB/s (amount of memory read/written per second)</li>
+<li>HBM Capacity - 80 GB (memory capacity)</li>
+<li>Ridge Point - 295 FLOP/byte (Peak Arithmetic Intensity, point beyond which device becomes compute-bound)</li>
+</ul>
+<p>These numbers are important as they determine the ceiling of the training pipeline. Theoretically, it is possible to operate the H100 at its peak. Practically, we will assume that our device operates at 40% utilization for a given model (also called Model FLOPs Utilization (MFU)). We assume a cluster of 1024 GPUs wherein each node consists of 8 GPUs. GPUs within a node communicate via NVLink/NVSwitch, which offers high-throughput data transfer (\(W_{node}\)) at 900 GB/s bandwidth. Communication between nodes takes place via InfiniBand cards that provide a bandwidth of 400 GB/s (\(W_{cluster}\)). We assume our training proceeds in BF16 data type, and master weights and optimizer states are stored in FP32. This allows us to train in low precision with expanded range while saving weights and conducting inference in high precision.</p>
+<p>Our model is a 70B open-source model. We select the Llama 3 70B due to its wide availability and exploration in prior studies. Below is a high-level architecture of the model along with the notation that will be used in our plan.</p>
+<ul>
+<li>Number of Parameters (N) - 70.6B</li>
+<li>Layers (L) - 80</li>
+<li>Hidden size (D) - 8192</li>
+<li>Sequence length (s) - 8192</li>
+<li>FeedForward Dimension (F) - 28,672</li>
+<li>Attention Heads (\(n_{q}\)) - 64</li>
+<li>Key/Value Heads (\(n_{kv}\)) - 8</li>
+<li>Vocabulary Size (V) - 128,256</li>
+</ul>
+<p>We further set the following parameters for our plan.</p>
+<ul>
+<li>Batch Size (B) - 48,000</li>
+<li>Number of GPUs/Chips (C) - 1024</li>
+</ul>
+<p>Our dataset consists of 10T tokens across 1B documents, including the old data we replay. Replaying old data samples is essential as it allows us to preserve base model behavior and prevents degradation of model performance. The dataset is accumulated from diverse sources. Below is a realistic breakdown of the mixture.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Source Type</th>
+<th style="text-align: center;">Data Source</th>
+<th style="text-align: center;">Percentage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">General</td>
+<td style="text-align: center;">Common Crawl WARC dumps, webpage crawls</td>
+<td style="text-align: center;">50%</td>
+</tr>
+<tr>
+<td style="text-align: center;">Code</td>
+<td style="text-align: center;">Stack v3, Software Heritage, GitHub repository crawls</td>
+<td style="text-align: center;">30%</td>
+</tr>
+<tr>
+<td style="text-align: center;">Math</td>
+<td style="text-align: center;">LaTeX docs, academic papers, open-sourced preprints, tutorials</td>
+<td style="text-align: center;">10%</td>
+</tr>
+<tr>
+<td style="text-align: center;">Academic</td>
+<td style="text-align: center;">Public journals, periodicals, lecture series</td>
+<td style="text-align: center;">5%</td>
+</tr>
+<tr>
+<td style="text-align: center;">Low-resource Languages</td>
+<td style="text-align: center;">Preserved scripts, historical docs</td>
+<td style="text-align: center;">~3%</td>
+</tr>
+<tr>
+<td style="text-align: center;">Symbolic Text</td>
+<td style="text-align: center;">Manual human interactions, conversation logs</td>
+<td style="text-align: center;">~2%</td>
+</tr>
+</tbody>
+</table>
+<h2>Plan Ingredients</h2>
+<p>We now construct our midtraining plan. Our objective is to scale the plan to a stage where compute is the dominant aspect and communication is overlapped with GPU-heavy matmul operations. The plan consists of three aspects.</p>
+<ul>
+<li>
+<ol>
+<li>Training Data Mix - The data preprocessing and filtration pipeline.</li>
+</ol>
+</li>
+<li>
+<ol start="2">
+<li>Compute - Calculating the total training time and throughput over the cluster, while accounting for failures.</li>
+</ol>
+</li>
+<li>
+<ol start="3">
+<li>Parallelization Strategy - Determining the optimal distributed layout over GPUs to minimize communication and keep training compute-bound.</li>
+</ol>
+</li>
+</ul>
+<h3>1. Training Data Mix</h3>
+<p>We first plan our training data setup. Here, we calculate the total number of tokens required to be processed in training, the total time it takes to preprocess ingested data, and how replaying data affects preprocessing efficiency. Below is the preprocessing data pipeline for constructing the training mix.</p>
+<div class="highlight"><pre><span></span><code>Object Storage (S3, Azure, GCP) -&gt; Language Filtering -&gt; Exact Deduplication -&gt; Global Fuzzy Deduplication (MinHash + LSH) -&gt; PII scrubbing -&gt; Tokenization
+</code></pre></div>
+
+<p><b>Total Number of Tokens:</b> Given 10T across 1 B documents (10000 tokens/document), we first filter for selected languages which are low in number in the pretraining mix. Assume this allows us to retain 700 M documents. Exact deduplication further omits records which have an exact match in the pretraining set. Suppose we retain 600 M documents (since CC dumps have limited overlap with prior dump archives). The global deduplication stage conducts MinHash+LSH deduplication across the pretraining index. This step restricts similar documents during midtraining and diversifies the corpus. Deduplication at the global corpus level may leave us with 400 M documents assuming a 0.8 Jaccard similarity threshold. Finally, we scrub PII by redacting information instead of dropping records. Thus, our total is 400 M documents. At 10000 tokens/document, we are left with \(400 \times 10^{6} \times 10000 = 4T\) tokens.</p>
+<p><b>Total Preprocessing Time:</b> Preprocessing time is the sum of the time taken per stage in the preprocessing pipeline. Suppose language filtering takes 2 seconds / document. For 1B documents, this takes \(2 * 10^{9} / 60 \times 60 = 555.56K\) hours. Suppose exact deduplication per document takes 5 seconds. For 700 M documents this takes \(972.2K\) hours. Similarly, at 20 seconds per document, fuzzy deduplication, for 600 M documents, takes \(3.33M\) hours. And at 2 seconds / document, PII scrubbing, for 400 M documents, takes \(2.22M\) hours. Thus, the total preprocessing time on a single machine is \(5.083M\) hours. Assuming preprocessing is distributed over 8192 CPU workers, the time reduces to \(620.5\) hours or 25.85 days.</p>
+<p><b>Replaying Data:</b> We note that our above computation includes replay data extracted from the pretraining mix. These samples can be scaled up or down depending upon the type or domain of data utilized in midtraining. Suppose we scale down replay samples by 20% of the mix, this effectively reduces the corpus size and number of documents by 20%. Now, assuming all other stages of the pipeline remain unaffected, this brings the total number of documents to \(0.8 * 400 = 320\) M documents with 3.2T tokens. The total preprocessing time reduces to 984.69 hours. Similarly, suppose we scale replay up by 20% of the total mix, we get \(1.2 * 400 = 480\) M documents with 4.8T tokens. This takes \(1477.04\) hours to process. We thus observe a tradeoff between total processing time and replay data: increasing replay data allows us to retain model quality at the cost of added compute. On the other hand, decreasing replay data allows us to reduce compute at the cost of drifting model behaviors.</p>
+<h3>2. Compute</h3>
+<p>Once our data is preprocessed, we train the model. Training proceeds on 4T tokens on our 1024 H100 GPU cluster. We are interested in computing FLOPs per token, total number of FLOPs, total training time, model memory, and total memory of the train state. In the case of fault-tolerant training, we are also interested in calculating the frequency of checkpointing and the number of hot spares to reserve in case of a failure.</p>
+<p><b>FLOPs per token:</b> Total FLOPs per token are given by \(6 \times N\). At long context, we must also include the attention FLOPs. This gives the additional term of \(6 \times L \times D \times s\). For 70.6B parameters, this is \(6 \times 70.6 \times 10^{9} + 6 \times 80 \times 8192 \times 8192 = (423.6 + 32.21) \times 10^{9} = 455.81 \times 10^{9}\) FLOPs, or 455.81 GFLOPs, or 0.455 TFLOPs.</p>
+<p><b>Total FLOPs:</b> Total training FLOPs are given by \(\text{FLOPs per token} \times \text{\# tokens}\). For 70.6B parameters and 4T tokens, this is \(455.81 \times 10^{9} \times 4 \times 10^{12} = 1823.24 \times 10^{21}\) FLOPs, or \(1823.24 \times 10^{9}\) TFLOPs.</p>
+<p><b>Total Training Time:</b> We now calculate how much time it will take to train the model. For a single H100 GPU at 40% utilization, we can conduct the following operations per second.</p>
+<p>\[
+\text{MFU FLOPs/s} = \frac{40}{100} \times 990 \times 10^{12} = 396 \times 10^{12} \text{FLOPS/s}
+\]</p>
+<p>So the total time it will take is the number of FLOPs divided by the MFU FLOPs per second.</p>
+<p>\[
+\text{Training Time} = \frac{1823.24 \times 10^{21}}{396 \times 10^{12}} = 4.60 \times 10^{9} \text{s} = 1277.78K \text{hours}
+\]</p>
+<p>This is the total training time on a single GPU. Distributing this across 1024 GPUs gives \(1247.83\) hours or 52 days. Note that these times exclude cluster faults, GPU failures, restarts and debugging. Accounting for these reduces the effective utilization. Meta reports 1.3M GPU hours, which is achieved at 17% utilization.</p>
+<p>Our training throughput comes to be \(0.4 \times 990 \times 10^{12} / 455.81 \times 10^{9} = 869 \text{tokens/s}\).</p>
+<p><b>Model Memory:</b> We now calculate memory requirements for model training. At BF16, each parameter utilizes 2 bytes in memory. For 70.6B parameters, this is \(70.6 \times 2 = 141.2\) GB. Thus, the model needs to be sharded across devices. We select a suitable sharding strategy in the next section.</p>
+<p><b>Total Memory:</b> We now calculate the total memory requirement for the model state. The combined state includes BF16 weights, BF16 grads, FP32 master weights, and FP32 Adam moments m and v. This adds up to </p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Item</th>
+<th style="text-align: center;">Bytes/Param</th>
+<th style="text-align: center;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">BF16 weights</td>
+<td style="text-align: center;">2 bytes</td>
+<td style="text-align: center;">141.2 GB</td>
+</tr>
+<tr>
+<td style="text-align: center;">BF16 grads</td>
+<td style="text-align: center;">2 bytes</td>
+<td style="text-align: center;">141.2 GB</td>
+</tr>
+<tr>
+<td style="text-align: center;">FP32 master weights</td>
+<td style="text-align: center;">4 bytes</td>
+<td style="text-align: center;">282.4 GB</td>
+</tr>
+<tr>
+<td style="text-align: center;">FP32 Adam m, v</td>
+<td style="text-align: center;">8 bytes</td>
+<td style="text-align: center;">564.8 GB</td>
+</tr>
+<tr>
+<td style="text-align: center;">Total</td>
+<td style="text-align: center;">16 bytes</td>
+<td style="text-align: center;">1.13 TB</td>
+</tr>
+</tbody>
+</table>
+<p>This further calls for a parallelization strategy that shards weights, grads and Adam moments.</p>
+<p><b>Checkpoint Frequency:</b> In order to implement fault tolerance, we need to estimate the <em>Mean Time Between Failures</em> (MTBF). For a given node and cluster with M nodes, MTBF is given as follows.</p>
+<p>\[
+\text{MTBF (for a node)} = \frac{\text{Total Operation Time}}{\text{Number of Failures}}
+\]</p>
+<p>\[
+\text{MTBF (for a cluster)} = \frac{\text{MTBF per-node}}{\text{M (number of nodes)}}
+\]</p>
+<p>Given that each node operates for 1247.83 hours, suppose we observe 20 failures over this span. This gives a per-node MTBF of \(1247.83 / 20 = 62.39\) hours. That is, the node fails every 62 hours. Given that we have \(\text{M} = 1024 / 8 = 128\) nodes, this gives a cluster MTBF of \(0.48\) hours. That is, the cluster observes a failure every 28 minutes.</p>
+<p>The Young-Daly formula tells us how frequently one should checkpoint for a given MTBF. Given MTBF and \(C\) as the time taken to write the checkpoint, checkpoint frequency W is given as follows.</p>
+<p>\[
+W = \sqrt{2 \times \text{MTBF} \times C}
+\]</p>
+<p>For our MTBF = 0.48 hours, assume an asynchronous checkpointer takes 60 seconds to write the model state in a separate worker process. This gives \(\text{W} = \sqrt{2 \times 0.48 \times 0.0167} = 0.13\) hours. That is, we must store a checkpoint every 7.8 minutes. Note that this number can be increased by reducing the number of failures (and hence increasing MTBF). Suppose we reduce the number of failures to 5, we get an MTBF of 1.94 hours. This gives W = 0.25 hours, or 15 minutes.</p>
+<p><b>Hot Spares:</b> We can calculate the number of hot spares required by using Little&rsquo;s Law. Little&rsquo;s Law states that in a given system, the number of items in the system (\(\mathcal{L}\)) is given by the average arrival rate (\(\lambda\)) times the average time an item spends in the system (\(T\)).</p>
+<p>\[
+\mathcal{L} = \lambda \times T
+\]</p>
+<p>In the case of cluster failures, \(\lambda\) represents the average failure rate of a node, \(T\) represents the time it takes to repair the node, and \(\mathcal{L}\) denotes the number of nodes in repair. Suppose a failure occurs every day, then \(\lambda = 2\) failure/day. Suppose it takes 4 hours to repair a node, \(T\) = 4 hours. Then, the number of nodes that are in repair, \(\mathcal{L}\) is \(2 \times 4 / 24 = 0.33\) nodes, or \(0.33 \times 8 = 2.64\) GPUs. This requires us to reserve 3-5 GPUs as hot spares every day.</p>
+<h3>3. Parallelization Strategy</h3>
+<p>Distributing computation is essential for making training compute-bound. We first look at the parallelization strategies available and select the one that best fits our plan. Our decisions and calculations follow the recommendations of the <a href="https://jax-ml.github.io/scaling-book/">Scaling book</a>.</p>
+<ul>
+<li>Distributed Data Parallel (DDP) - Data is sharded along the batch dimension \(X\), parameters are replicated across chips. Communication occurs during the backward pass. DDP is compute-bound when the per-device batch size exceeds the node operational intensity.</li>
+</ul>
+<p>\[
+\frac{B}{X} &gt; \frac{\text{Peak BF16 FLOPs}}{W_{node}}
+\]</p>
+<ul>
+<li>Fully-Sharded Data Parallel (FSDP) - Data is sharded along the batch dimension \(X\), parameters are sharded along the same axis. AllGather takes place just-in-time before use in forward pass. FSDP is compute-bound when the per-device batch size exceeds the node operational intensity.</li>
+</ul>
+<p>\[
+\frac{B}{X} &gt; \frac{\text{Peak BF16 FLOPs}}{W_{node}}
+\]</p>
+<ul>
+<li>Tensor Parallelism (TP) - Data is sharded along the batch dimension \(X\), parameters are sharded along the \(Y\) dimension. AllGather and ReduceScatter take place before and after each block. TP is compute-bound when the per-device feedforward dimension exceeds the node operational intensity.</li>
+</ul>
+<p>\[
+\frac{B}{X} &gt; \frac{\text{Peak BF16 FLOPs}}{W_{node}}
+\]</p>
+<p>Upon combining FSDP with TP along the batch dimension \(X\), we become compute-bound when both conditions are satisfied. This results in a new criterion which determines the number of GPUs along each dimension. Since the total number of GPUs \(C = X \times Y\) (assuming two axes), we can determine the optimal number of GPUs as follows.</p>
+<p>\[
+X_{opt} = \sqrt{2 \times \frac{B}{F} \times C};\quad Y_{opt} = \frac{C}{X_{opt}}
+\]</p>
+<p>FSDP+TP is compute-bound when the per-device batch size meets the following criterion.</p>
+<p>\[
+\frac{B}{C} &gt; \frac{\left( \frac{\text{Peak BF16 FLOPs}}{W_{node}}\right)^{2} }{2F}
+\]</p>
+<ul>
+<li>Pipeline Parallel (PP) - Parameters are sharded along the \(Z\) dimension, data is sharded and rolled along the \(Z\) dimension. Communication between stages is minimal. Due to the possibility of pipeline bubbles and our minimal setup, we ignore PP as a choice. </li>
+</ul>
+<p>For \(B = 48,000\) and node operational intensity of \(990 \times 10^{12} / 900 *\times 10^{9} = 1100\) FLOPs/byte, we only require \(X = 43.63 \approx 32\) to make DDP and FSDP compute-bound. However, this would require model states to be replicated on each device. Since the state is 1.13 TB, this sharding is not feasible. We thus have to conduct FSDP+TP and shard the model state as well. Computing \(X_{opt}\) for \(F = 28,672\) gives \(X_{opt} = 58.55 \approx 64\) and \(Y_{opt} = 1024 / 64 = 16\). We can validate that the setup stays compute-bound as \(48,000 / 1024 = 46.875 &gt; 1100^{2} / 2 \times 28,672 = 21.10\). Thus, a larger batch size combined with TP allows us to stay compute-bound.</p>
+<h2>Future Steps</h2>
+<p>While our plan is comprehensive and makes realistic assumptions, several areas exist for refinement.</p>
+<ul>
+<li>We assume a simple cluster size of 1024 GPUs with minimal communication lapses. Production-level clusters scale across different data center and geographic locations, which adds to the communication overhead. The <a href="https://jax-ml.github.io/scaling-book/">Scaling book</a> recommends scaling communication operations by their respective bandwidths when calculating communication-bound overhead.</li>
+<li>Our setup assumes a decoder-only transformer model. Most frontier models mix Mixtures of Experts (MoEs) which require additional All-To-All communication primitives and per-expert memory. This alters the total FLOPs and memory calculations. Further, during inference, only a subset of parameters are active which leads to a shift in numbers for KV cache computation and latency math.</li>
+<li>Lastly, our preprocessing data pipeline runs a global deduplication operation against the whole pretraining corpus. This operation can be limited to scan only replay samples by increasing the Jaccard similarity threshold. This will allow a reduction in compute with minimal loss of similar samples from our training mix.</li>
+</ul>
+</body>
+</html>
