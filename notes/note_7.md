@@ -14,17 +14,21 @@ We begin by fixing our hardware and model setup and making a few assumptions abo
 * HBM Capacity - 80 GB (memory capacity)
 * Ridge Point - 295 FLOP/byte (Peak Arithmetic Intensity, point beyond which device becomes compute bound)
 
-These numbers are important as they determine the ceiling of the training pipeline. Theoretically, it is possible to operate the H100 at its peak. Practically, we will assume that our device operates at 40% utilization for a given model (also called Model FLOPs Utilization (MFU)). We assume a cluster of 1024 GPUs wherein each node consists of 8 GPUs. GPUs within a node communicate via NVLink/NVSwitch that offers high-throughput data transfer at 900 GB/s bandwidth. Communication between nodes takes place via InfiniBand cards that provide a 400 GB/s bandwidth. We assume our training proceeds in BF16 data type and master weights and optimizer states are stored in FP32. This allows us to train in low precision with expanded while saving weights and conducting inference in high-precision.
+These numbers are important as they determine the ceiling of the training pipeline. Theoretically, it is possible to operate the H100 at its peak. Practically, we will assume that our device operates at 40% utilization for a given model (also called Model FLOPs Utilization (MFU)). We assume a cluster of 1024 GPUs wherein each node consists of 8 GPUs. GPUs within a node communicate via NVLink/NVSwitch that offers high-throughput data transfer ($W_{node}$) at 900 GB/s bandwidth. Communication between nodes takes place via InfiniBand cards that provide a ($W_{cluster}$) 400 GB/s bandwidth. We assume our training proceeds in BF16 data type and master weights and optimizer states are stored in FP32. This allows us to train in low precision with expanded while saving weights and conducting inference in high-precision.
 
 Our model is 70B open-source model. We select the Llama 3 70B due to its wide availability and epxloration in prior studies. Below is a high-level architecture of the model along with the notation that will be used in our plan.
 * Number of Parameters (N) - 70.6B
 * Layers (L) - 80
 * Hidden size (D) - 8192
 * Sequence length (s) - 8192
-* FeedForward Dimension (f) - 28,672
+* FeedForward Dimension (F) - 28,672
 * Attention Heads ($n\_q$) - 64
 * Key/Value Heads ($n_kv$) - 8
 * Vocabulary Size (V) - 128,256
+
+We further set the following parameters for our plan.
+* Batch Size (B) - 48,000
+* Number of GPUs/Chips (C) - 1024
 
 Our dataset consists of 10T tokens across 1B documents, including the old data we replay. Replaying old data samples is essential as it allows us to preserve base model behavior and prevents degradation of model performance. The dataset is accumulated from diverse sources. Below is a realistic breakdown of the mixture.
 
@@ -126,7 +130,41 @@ In the case of cluster failures, $\lambda$ represents the average failure rate o
 
 ### 3. Parallelization Strategy
 
+Distributing computation is essential for making training compute-bound. We first look at the parallelization strategies available and select the one that best fits our plan. Our decisions and calculations follow the recommendations of the [Scaling book](https://jax-ml.github.io/scaling-book/).
 
+* Distributed Data Parallel (DDP) - Data is sharded along the batch dimension $X$, parameters are replicated across chips. Communication occurs during the backward pass. DDP is compute-bound when the per-device batch size exceeeds the node operational intensity.
+
+$$
+\frac{B}{X} > \frac{\text{Peak bf16 FLOPs}}{W_{node}}
+$$
+
+* Fully-Sharded Data Parallel (FSDP) - Data is sharded along the batch dimension $X$, parameters are sharded along the same axis. AllGather takes place just-in-time before use in forward pass. FSDP is compute-bound when the per-device batch size exceeeds the node operational intensity.
+
+$$
+\frac{B}{X} > \frac{\text{Peak BF16 FLOPs}}{W_{node}}
+$$
+
+* Tensor Parallelism (TP) - Data is sharded along the batch dimension $X$, parameters are sharded along the $Y$ dimension. AllGather and ReduceScatter take place before and after each block. TP is compute-bound when the per-device feedforward dimension exceeds the node operational intensity.
+
+$$
+\frac{B}{X} > \frac{\text{Peak BF16 FLOPs}}{W_{node}}
+$$
+
+Upon combining FSDP with TP along the batch dimension $X$, we become compute-bound when both the conditions are satisfied. This results in a new criterion which determines the number of GPUs along each dimension. Since the total number of GPUs $C = X \times Y$ (assuming two axes), we can determine the optimal number of GPUs as follows.
+
+$$
+X_{opt} = \sqrt{2 \times \frac{B}{F} \times C}\quad; Y_{opt} = \frac{C}{X_{opt}}
+$$
+
+FSDP+TP is compute-bound when the per-device batch size when the following criterion is met.
+
+$$
+\frac{B}{C} > \frac{left( \frac{Peak BF16 FLOPs}{W_{node}}\right)^{2} }{2F}
+$$
+
+* Pipeline Parallel (PP) - Parameters sharded along the $Z$ dimension, data sharded and rolled along the $Z$ dimension. Communication between stages is minimal. Due to the possibility of pipeline bubbles and our minimal setup, we ignore PP as a choice. 
+
+For $B = 48,000$ and node operational intensity of $990 * 10^{12} / 900 * 10^{9} = 1100$ FLOPs/byte, we only require $X = 43.63 \approx 32$ to make DDP and FSDP compute-bound. However, this would require model states to be replicated on each device. Since the state is 1.13 TB, this sharding is not feasible. We thus have to conduct FSDP+TP and shard the model state as well. Computing $X_{opt}$ for $F = 28,672$ gives $X_{opt} = 58.55 \approx 64$ and $Y_{opt} = 1024 / 64 = 16$. We can validate that the setup stays compute-bound as $48,000 / 1024 = 46.875 > 1100^{2} / 2 \times 28,672 = 21.10$. Thus, a larger batch size combined with TP allows us to stay compute-bound.
 
 ## Future Steps
 
