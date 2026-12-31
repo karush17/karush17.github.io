@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speculative Decoding Server</title>
+<style>
+.highlight .hll { }
+.highlight {  color: #F8F8F2 }
+.highlight .c { color: #959077 } /* Comment */
+.highlight .err { color: #ED007E; } /* Error */
+.highlight .esc { color: #F8F8F2 } /* Escape */
+.highlight .g { color: #F8F8F2 } /* Generic */
+.highlight .k { color: #66D9EF } /* Keyword */
+.highlight .l { color: #AE81FF } /* Literal */
+.highlight .n { color: #F8F8F2 } /* Name */
+.highlight .o { color: #FF4689 } /* Operator */
+.highlight .x { color: #F8F8F2 } /* Other */
+.highlight .p { color: #F8F8F2 } /* Punctuation */
+.highlight .ch { color: #959077 } /* Comment.Hashbang */
+.highlight .cm { color: #959077 } /* Comment.Multiline */
+.highlight .cp { color: #959077 } /* Comment.Preproc */
+.highlight .cpf { color: #959077 } /* Comment.PreprocFile */
+.highlight .c1 { color: #959077 } /* Comment.Single */
+.highlight .cs { color: #959077 } /* Comment.Special */
+.highlight .gd { color: #FF4689 } /* Generic.Deleted */
+.highlight .ge { color: #F8F8F2; font-style: italic } /* Generic.Emph */
+.highlight .ges { color: #F8F8F2; font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #F8F8F2 } /* Generic.Error */
+.highlight .gh { color: #F8F8F2 } /* Generic.Heading */
+.highlight .gi { color: #A6E22E } /* Generic.Inserted */
+.highlight .go { color: #66D9EF } /* Generic.Output */
+.highlight .gp { color: #FF4689; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { color: #F8F8F2; font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #959077 } /* Generic.Subheading */
+.highlight .gt { color: #F8F8F2 } /* Generic.Traceback */
+.highlight .kc { color: #66D9EF } /* Keyword.Constant */
+.highlight .kd { color: #66D9EF } /* Keyword.Declaration */
+.highlight .kn { color: #FF4689 } /* Keyword.Namespace */
+.highlight .kp { color: #66D9EF } /* Keyword.Pseudo */
+.highlight .kr { color: #66D9EF } /* Keyword.Reserved */
+.highlight .kt { color: #66D9EF } /* Keyword.Type */
+.highlight .ld { color: #E6DB74 } /* Literal.Date */
+.highlight .m { color: #AE81FF } /* Literal.Number */
+.highlight .s { color: #E6DB74 } /* Literal.String */
+.highlight .na { color: #A6E22E } /* Name.Attribute */
+.highlight .nb { color: #F8F8F2 } /* Name.Builtin */
+.highlight .nc { color: #A6E22E } /* Name.Class */
+.highlight .no { color: #66D9EF } /* Name.Constant */
+.highlight .nd { color: #A6E22E } /* Name.Decorator */
+.highlight .ni { color: #F8F8F2 } /* Name.Entity */
+.highlight .ne { color: #A6E22E } /* Name.Exception */
+.highlight .nf { color: #A6E22E } /* Name.Function */
+.highlight .nl { color: #F8F8F2 } /* Name.Label */
+.highlight .nn { color: #F8F8F2 } /* Name.Namespace */
+.highlight .nx { color: #A6E22E } /* Name.Other */
+.highlight .py { color: #F8F8F2 } /* Name.Property */
+.highlight .nt { color: #FF4689 } /* Name.Tag */
+.highlight .nv { color: #F8F8F2 } /* Name.Variable */
+.highlight .ow { color: #FF4689 } /* Operator.Word */
+.highlight .pm { color: #F8F8F2 } /* Punctuation.Marker */
+.highlight .w { color: #F8F8F2 } /* Text.Whitespace */
+.highlight .mb { color: #AE81FF } /* Literal.Number.Bin */
+.highlight .mf { color: #AE81FF } /* Literal.Number.Float */
+.highlight .mh { color: #AE81FF } /* Literal.Number.Hex */
+.highlight .mi { color: #AE81FF } /* Literal.Number.Integer */
+.highlight .mo { color: #AE81FF } /* Literal.Number.Oct */
+.highlight .sa { color: #E6DB74 } /* Literal.String.Affix */
+.highlight .sb { color: #E6DB74 } /* Literal.String.Backtick */
+.highlight .sc { color: #E6DB74 } /* Literal.String.Char */
+.highlight .dl { color: #E6DB74 } /* Literal.String.Delimiter */
+.highlight .sd { color: #E6DB74 } /* Literal.String.Doc */
+.highlight .s2 { color: #E6DB74 } /* Literal.String.Double */
+.highlight .se { color: #AE81FF } /* Literal.String.Escape */
+.highlight .sh { color: #E6DB74 } /* Literal.String.Heredoc */
+.highlight .si { color: #E6DB74 } /* Literal.String.Interpol */
+.highlight .sx { color: #E6DB74 } /* Literal.String.Other */
+.highlight .sr { color: #E6DB74 } /* Literal.String.Regex */
+.highlight .s1 { color: #E6DB74 } /* Literal.String.Single */
+.highlight .ss { color: #E6DB74 } /* Literal.String.Symbol */
+.highlight .bp { color: #F8F8F2 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #A6E22E } /* Name.Function.Magic */
+.highlight .vc { color: #F8F8F2 } /* Name.Variable.Class */
+.highlight .vg { color: #F8F8F2 } /* Name.Variable.Global */
+.highlight .vi { color: #F8F8F2 } /* Name.Variable.Instance */
+.highlight .vm { color: #F8F8F2 } /* Name.Variable.Magic */
+.highlight .il { color: #AE81FF } /* Literal.Number.Integer.Long */
+.md table { border-collapse: collapse; margin: 1em 0; }
+.md th, .md td { border: 1px solid #ccc; padding: 4px 10px; text-align: left; }
+.md th { background: #f3f3f3; }
+.md blockquote { margin: 1em 0; padding: 0 1em; border-left: 4px solid #ddd; color: #555; }
+.md hr { border: none; border-top: 1px solid #ccc; margin: 2em 0; }
+.md p code, .md li code, .md td code, .md th code {
+  font-family: "Fira Code", "Courier New", monospace; font-size: 0.9em;
+  background: #f0f0f0; padding: 1px 4px; border-radius: 4px; }
+.md pre code { background: none; padding: 0; font-size: inherit; }
+.md .flex-container p { margin: 0; }
+.md li, .md td, .md dd, .md dt, .md blockquote {
+  font-family: "Computer Modern Serif", serif; }  /* body#md uses the bold face */
+.md li b, .md td b, .md th, .md dt { font-family: "Computer Modern Bold", serif; }
+.md .MathJax_Display, .md mjx-container[display="true"] { overflow-x: auto; }
+</style>
+<link rel="stylesheet" href="../style.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']],
+         processEscapes: false },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body id="md" class="md">
+<h1>Speculative Decoding Server</h1>
+<p>January 2027.</p>
+<h2>Introduction</h2>
+<p>Modern inference engines require accelerated decoding in order to serve multiple users. This presents a unique trade-off wherein the size of the model grows and increases token latency. Speculative Decoding (SD) is an efficient way of addressing this quality-efficiency trade-off. Instead of the larger model generating all the tokens, a smaller drafter model drafts the next \(k\) tokens. The larger verifier model then accepts/rejects these \(k\) tokens using rejection sampling over log probabilities of tokens. Accepted tokens are preserved. In the case of rejected tokens, the verifier model fills in its own token predictions. These are then added to the sequence.</p>
+<p>Here we implement and a speculative decoding pipeline using the open-source Qwen 2.5 model series. We use the smaller 0.5B model as our draft model and the larger 1.5B model as the verifier model. Our inference pipeline consists of the main inference engine, which is wrapped in an app interface. The interface serves requests asynchronously. Further, we add the following key features to make serving efficient and fault-tolerant.</p>
+<ul>
+<li>Batching - User requests are batched to make forward passes compute-bound.</li>
+<li>Adaptive Speculation - In case token acceptance rates cross an <code>acceptance_threshold</code>, speculation is turned off to preserve quality.</li>
+<li>Producer-Consumer Architecture - Our queue-based producer-consumer architecture isolates the pre and post-processing stages and user requests are processed serially in FIFO order.</li>
+</ul>
+<p>The full pipeline is available <a href="https://github.com/karush17/inference-engines/tree/main/spec_decoding">here</a>.</p>
+<h2>Server Design</h2>
+<div class="highlight"><pre><span></span><code>HTTP Request (JSON) -&gt; FastAPI App -&gt; Producer Queue -&gt; Preprocessing -&gt; Model -&gt; Postprocessing -&gt; Consumer Queue -&gt; Server display
+</code></pre></div>
+
+<p>The inference pipeline consists of separate pre and post-processing stages. Inputs are parsed as HTTP JSON requests sent over a <code>uvicorn</code> server. The <code>FastAPI</code> app fetches and passes the request to the main worker thread running the inference engine. The engine runs speculative decoding, logs metrics, and returns the completed request. The app routes the generated text back to the user via the server. We now discuss each stage of the inference pipeline in detail.</p>
+<h3>Speculative Decoding</h3>
+<p>The speculative decoding stage forms the main operational logic of the pipeline. It is implemented in a <code>generate</code> function which takes batched prompts as inputs and returns the corresponding generated batched tokens. We begin by generating \(k\) draft tokens using the draft model. Generated tokens and their probabilities \(q\) (as <code>[b, k, d]</code> tensors) are passed to the verifier model. The verifier first yields its own probabilities \(p\) for the draft tokens. Token acceptance is computed by checking \(p &lt; q\). In case a token at position \(i\) is rejected, then all tokens following \(i\) are also rejected. That is, we assess for causal acceptance.</p>
+<p>Rejected token slots need to be filled in by the verifier&rsquo;s predicted tokens. Thus, we sample these predictions by first constructing the residual distribution \(p_{next} - q_{next}\) and sampling positive entries. These tokens are then scattered to only those slots which are empty and precede an accepted token. Finally, output sequences are padded and lengths for each sequence are incremented by the number of slots that were completed. This process continues until all sequences have finished decoding, i.e.- all sequences have reached the <code>eos_token_id</code> or reached the <code>max_new_tokens</code> limit.</p>
+<div class="highlight"><pre><span></span><code>    <span class="nd">@torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">()</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">verify_draft_tokens</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">draft_tokens</span><span class="p">,</span> <span class="n">draft_probs</span><span class="p">,</span> <span class="n">teacher_probs</span><span class="p">):</span>
+        <span class="n">b</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">V</span> <span class="o">=</span> <span class="n">draft_probs</span><span class="o">.</span><span class="n">shape</span>
+        <span class="n">idx</span> <span class="o">=</span> <span class="n">draft_tokens</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span>
+
+        <span class="n">q</span> <span class="o">=</span> <span class="n">draft_probs</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">idx</span><span class="p">)</span><span class="o">.</span><span class="n">squeeze</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">teacher_probs</span><span class="p">[:,</span> <span class="p">:</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">idx</span><span class="p">)</span><span class="o">.</span><span class="n">squeeze</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+
+        <span class="n">accepted</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">rand_like</span><span class="p">(</span><span class="n">q</span><span class="p">)</span> <span class="o">*</span> <span class="n">q</span> <span class="o">&lt;</span> <span class="n">p</span>
+        <span class="n">n_acc</span> <span class="o">=</span> <span class="n">accepted</span><span class="o">.</span><span class="n">long</span><span class="p">()</span><span class="o">.</span><span class="n">cumprod</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+        <span class="n">q_pad</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">([</span><span class="n">draft_probs</span><span class="p">,</span> <span class="n">draft_probs</span><span class="o">.</span><span class="n">new_zeros</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">V</span><span class="p">)],</span> <span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">pos</span> <span class="o">=</span> <span class="n">n_acc</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">]</span><span class="o">.</span><span class="n">expand</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">V</span><span class="p">)</span>
+        <span class="n">p_next</span> <span class="o">=</span> <span class="n">teacher_probs</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">pos</span><span class="p">)</span><span class="o">.</span><span class="n">squeeze</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">q_next</span> <span class="o">=</span> <span class="n">q_pad</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">pos</span><span class="p">)</span><span class="o">.</span><span class="n">squeeze</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+
+        <span class="n">residual</span> <span class="o">=</span> <span class="p">(</span><span class="n">p_next</span> <span class="o">-</span> <span class="n">q_next</span><span class="p">)</span><span class="o">.</span><span class="n">clamp_min</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+        <span class="n">residual</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">residual</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdim</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">residual</span><span class="p">,</span> <span class="n">p_next</span><span class="p">)</span>
+        <span class="n">next_tok</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">multinomial</span><span class="p">(</span><span class="n">residual</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+
+        <span class="n">out</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">([</span><span class="n">draft_tokens</span><span class="p">,</span> <span class="n">draft_tokens</span><span class="o">.</span><span class="n">new_zeros</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="mi">1</span><span class="p">)],</span> <span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">scatter_</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n_acc</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">],</span> <span class="n">next_tok</span><span class="p">)</span>
+
+        <span class="n">num_valid</span> <span class="o">=</span> <span class="n">n_acc</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="n">mask</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">k</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">out</span><span class="o">.</span><span class="n">device</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">num_valid</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">out</span><span class="o">.</span><span class="n">masked_fill</span><span class="p">(</span><span class="o">~</span><span class="n">mask</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">pad_token_id</span><span class="p">),</span> <span class="n">num_valid</span>
+</code></pre></div>
+
+<h3>Engine (Producer Side)</h3>
+<p>The inference engine is constructed using a producer-consumer queue-based architecture. The producer queue fetches <code>Request</code> objects from the app. If samples can be batched up to a <code>batch_size</code> then the queue is emptied and the engine starts decoding. Otherwise, the process waits for the queue to fill up for a finite time after which the queue is consumed. The queue continues to be checked every time a new request is added. The asynchronous design of the producer side allows us to both fetch requests and process them in a timely manner. This minimizes per-user latency and attempts to keep the decoding process compute-bound.</p>
+<p>In case the queue size exceeds a certain <code>compute_bound_batch_size</code>, then speculation is turned off. Requests are batched and processed via the larger verifier model. This allows us to bypass speculation and better utilize model FLOPs. Similarly, in case the moving average statistic of the token acceptance rate falls below an <code>acceptance_threshold</code>, speculation is turned off.</p>
+<h3>Engine (Consumer Side)</h3>
+<p>Once the decoding process is finished, generated tokens are detokenized and mapped back to their request objects via their request IDs. Along with their text, the speculation mode (ON/OFF) and its reason are also stored in the request object. Requests are then put in the consumer queue, which is consumed once the app calls <code>get_results</code>.</p>
+<h3>Serving Interface</h3>
+<p>The serving interface is an asynchronous app that bridges between user requests and the inference engine. It consists of three functions which we discuss in detail below.</p>
+<ul>
+<li><code>create_app</code> - This function creates a <code>FastAPI</code> app using a <code>lifespan</code> function via a uvicorn server. The lifespan is an asynchronous context manager which initializes the engine and producer and consumer queues, and runs the engine in a separate <code>worker</code> thread. Requests are parsed from JSON inputs to pydantic models and put into the producer queue via their futures.</li>
+</ul>
+<p>The <code>lifespan</code> function is key here as it only runs twice, once at the beginning and once at the end of the app. It adds custom attributes such as a pending attribute, an <code>asyncio.Queue()</code> which is used to communicate with the worker thread. The pending queue is awaited and once the future is available with its result, it is returned as a JSON over the server.</p>
+<div class="highlight"><pre><span></span><code>    <span class="nd">@asynccontextmanager</span>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">lifespan</span><span class="p">(</span><span class="n">app</span><span class="p">):</span>
+        <span class="n">engine</span> <span class="o">=</span> <span class="n">Engine</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
+        <span class="n">app</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">pending</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">Queue</span><span class="p">()</span>
+        <span class="n">app</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">ids</span> <span class="o">=</span> <span class="n">itertools</span><span class="o">.</span><span class="n">count</span><span class="p">()</span>
+        <span class="n">task</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">create_task</span><span class="p">(</span><span class="n">worker</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">app</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">pending</span><span class="p">))</span>
+        <span class="k">yield</span>
+        <span class="n">task</span><span class="o">.</span><span class="n">cancel</span><span class="p">()</span>
+        <span class="k">with</span> <span class="n">suppress</span><span class="p">(</span><span class="n">asyncio</span><span class="o">.</span><span class="n">CancelledError</span><span class="p">):</span>
+            <span class="k">await</span> <span class="n">task</span>
+</code></pre></div>
+
+<ul>
+<li><code>worker</code> - The worker process runs the inference engine and it is the main event loop. It fetches items from the pending async queue up until a fixed deadline. These items are then batched as requests and put in the producer queue via the <code>run_batch</code> function. Once each request is processed, its results are extracted and set into the future for that request item.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">worker</span><span class="p">(</span><span class="n">engine</span><span class="p">,</span> <span class="n">pending</span><span class="p">):</span>
+    <span class="n">loop</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">get_running_loop</span><span class="p">()</span>
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="n">items</span> <span class="o">=</span> <span class="p">[</span><span class="k">await</span> <span class="n">pending</span><span class="o">.</span><span class="n">get</span><span class="p">()]</span>
+        <span class="n">deadline</span> <span class="o">=</span> <span class="n">loop</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">+</span> <span class="n">MAX_WAIT</span>
+        <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">items</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">engine</span><span class="o">.</span><span class="n">batch_size</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">items</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">wait_for</span><span class="p">(</span><span class="n">pending</span><span class="o">.</span><span class="n">get</span><span class="p">(),</span> <span class="n">deadline</span> <span class="o">-</span> <span class="n">loop</span><span class="o">.</span><span class="n">time</span><span class="p">()))</span>
+            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="k">break</span>
+
+        <span class="n">futures</span> <span class="o">=</span> <span class="p">{</span><span class="n">query</span><span class="o">.</span><span class="n">rid</span><span class="p">:</span> <span class="n">future</span> <span class="k">for</span> <span class="n">query</span><span class="p">,</span> <span class="n">future</span> <span class="ow">in</span> <span class="n">items</span><span class="p">}</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">results</span> <span class="o">=</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">to_thread</span><span class="p">(</span><span class="n">run_batch</span><span class="p">,</span> <span class="n">engine</span><span class="p">,</span> <span class="p">[</span><span class="n">q</span> <span class="k">for</span> <span class="n">q</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">items</span><span class="p">])</span>
+            <span class="k">for</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">results</span><span class="p">:</span>
+                <span class="n">future</span> <span class="o">=</span> <span class="n">futures</span><span class="p">[</span><span class="n">result</span><span class="o">.</span><span class="n">rid</span><span class="p">]</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">future</span><span class="o">.</span><span class="n">done</span><span class="p">():</span>
+                    <span class="n">future</span><span class="o">.</span><span class="n">set_result</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">future</span> <span class="ow">in</span> <span class="n">futures</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">future</span><span class="o">.</span><span class="n">done</span><span class="p">():</span>
+                    <span class="n">future</span><span class="o">.</span><span class="n">set_exception</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+</code></pre></div>
+
+<ul>
+<li><code>run_batch</code> - This is a separate function performing handover from the worker thread. It collects items from the worker, puts them in the producer queue and consumes the consumer queue once it is ready.</li>
+</ul>
+<h2>Future Steps</h2>
+<p>While our inference pipeline is asynchronous and thread-safe, several avenues exist for future improvement.</p>
+<ul>
+<li>We currently limit speculation modes to batched requests. However, future versions can consider turning speculation on or off per request.</li>
+<li>Our current setup does not check for retries and timeouts, which would make the pipeline fault-tolerant from the server side as well.</li>
+<li>We use toy open-source models whose generation quality and context lengths are limited. Future iterations can consider longer context lengths, which would require smaller batch sizes and additional worker threads.</li>
+</ul>
+</body>
+</html>
