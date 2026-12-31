@@ -173,12 +173,12 @@ window.MathJax = {
 <tr>
 <td style="text-align: center;">Low-resource Languages</td>
 <td style="text-align: center;">Preserved scripts, historical docs</td>
-<td style="text-align: center;">~3%</td>
+<td style="text-align: center;">\( \sim \) 3%</td>
 </tr>
 <tr>
 <td style="text-align: center;">Symbolic Text</td>
 <td style="text-align: center;">Manual human interactions, conversation logs</td>
-<td style="text-align: center;">~2%</td>
+<td style="text-align: center;">\( \sim \) 2%</td>
 </tr>
 </tbody>
 </table>
@@ -298,7 +298,7 @@ W = \sqrt{2 \times \text{MTBF} \times C}
 <li>Tensor Parallelism (TP) - Data is sharded along the batch dimension \(X\), parameters are sharded along the \(Y\) dimension. AllGather and ReduceScatter take place before and after each block. TP is compute-bound when the per-device feedforward dimension exceeds the node operational intensity.</li>
 </ul>
 <p>\[
-\frac{B}{X} &gt; \frac{\text{Peak BF16 FLOPs}}{W_{node}}
+\frac{B}{F} &gt; \frac{\text{Peak BF16 FLOPs}}{W_{node}}
 \]</p>
 <p>Upon combining FSDP with TP along the batch dimension \(X\), we become compute-bound when both conditions are satisfied. This results in a new criterion which determines the number of GPUs along each dimension. Since the total number of GPUs \(C = X \times Y\) (assuming two axes), we can determine the optimal number of GPUs as follows.</p>
 <p>\[
